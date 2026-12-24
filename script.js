@@ -1,56 +1,120 @@
-const toggle=document.querySelector('.menu-toggle');
-const nav=document.querySelector('.nav');
-if(toggle&&nav){toggle.addEventListener('click',()=>{const open=nav.classList.toggle('open');toggle.setAttribute('aria-expanded',String(open));toggle.setAttribute('aria-label',open?'Close navigation':'Open navigation')})}
-document.querySelectorAll('#year').forEach(el=>el.textContent=new Date().getFullYear());
-const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-const observer=new IntersectionObserver(entries=>{entries.forEach(entry=>{if(entry.isIntersecting){entry.target.classList.add('visible');observer.unobserve(entry.target)}})},{threshold:.12,rootMargin:'0px 0px -35px 0px'});
-document.querySelectorAll('.reveal,.reveal-left,.reveal-right,.reveal-zoom').forEach(el=>observer.observe(el));
-// Scroll progress bar + header state
-const progress=document.createElement('div');progress.className='scroll-progress';document.body.prepend(progress);
-const header=document.querySelector('.site-header');
-const heroPhoto=document.querySelector('.campaign-hero-photo');
-let ticking=false;
-function onScroll(){
-  const y=window.scrollY, max=document.documentElement.scrollHeight-window.innerHeight;
-  progress.style.width=(max>0?(y/max*100):0)+'%';
-  if(header) header.classList.toggle('scrolled', y>10);
-  if(heroPhoto && !reduced) heroPhoto.style.transform=`translateY(${y*0.22}px) scale(1.04)`;
-  ticking=false;
-}
-window.addEventListener('scroll',()=>{if(!ticking){requestAnimationFrame(onScroll);ticking=true}},{passive:true});onScroll();
-// Count-up stats when visible
-const counters=document.querySelectorAll('[data-count]');
-if(counters.length){
-  const co=new IntersectionObserver(entries=>{entries.forEach(entry=>{
-    if(!entry.isIntersecting) return; const el=entry.target; co.unobserve(el);
-    const target=Number(el.dataset.count), suffix=el.dataset.suffix||'';
-    if(reduced){el.textContent=target.toLocaleString()+suffix;return}
-    const start=performance.now(), dur=1400;
-    (function step(now){const p=Math.min((now-start)/dur,1), eased=1-Math.pow(1-p,3);
-      el.textContent=Math.round(target*eased).toLocaleString()+suffix;
-      if(p<1) requestAnimationFrame(step)})(start);
-  })},{threshold:.5});
-  counters.forEach(el=>co.observe(el));
-}
+(() => {
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-// Cookie consent: analytics off by default, on only after Accept
-(function(){
-  var key='cookie-consent';
-  function apply(v){try{if(window.gtag)gtag('consent','update',{'analytics_storage':v});}catch(e){}}
-  var stored=null; try{stored=localStorage.getItem(key);}catch(e){}
-  if(stored==='granted'){apply('granted');}
-  var reset=document.getElementById('reset-cookie-choice');
-  if(reset){reset.addEventListener('click',function(){try{localStorage.removeItem(key);}catch(e){}location.reload();});}
-  var statusEl=document.getElementById('cookie-choice-status');
-  if(statusEl){statusEl.textContent=stored?(stored==='granted'?'Accepted':'Declined'):'Not set yet';}
-  var acc=document.getElementById('accept-cookie-choice');
-  if(acc){acc.addEventListener('click',function(){try{localStorage.setItem(key,'granted');}catch(e){}apply('granted');if(statusEl)statusEl.textContent='Accepted';var bb=document.querySelector('.cookie-banner');if(bb)bb.remove();});}
-  var dec=document.getElementById('decline-cookie-choice');
-  if(dec){dec.addEventListener('click',function(){try{localStorage.setItem(key,'denied');}catch(e){}apply('denied');if(statusEl)statusEl.textContent='Declined';var bb=document.querySelector('.cookie-banner');if(bb)bb.remove();});}
-  if(stored){return;}
-  var b=document.createElement('div'); b.className='cookie-banner'; b.setAttribute('role','dialog'); b.setAttribute('aria-label','Cookie consent');
-  b.innerHTML='<p>This site uses Google Analytics cookies to see how many people visit and which pages they read. Accept to allow them, or decline — the site still works either way. <a href="cookies.html">Cookie policy</a></p><button class="cookie-accept" type="button">Accept</button><button class="cookie-decline" type="button">Decline</button>';
-  document.body.appendChild(b);
-  b.querySelector('.cookie-accept').addEventListener('click',function(){try{localStorage.setItem(key,'granted');}catch(e){}apply('granted');b.remove();});
-  b.querySelector('.cookie-decline').addEventListener('click',function(){try{localStorage.setItem(key,'denied');}catch(e){}apply('denied');b.remove();});
+  // Mobile menu
+  const menu = document.querySelector('.menu-button');
+  const nav = document.getElementById('nav');
+  if (menu && nav) {
+    const set = open => {
+      nav.classList.toggle('open', open);
+      menu.setAttribute('aria-expanded', String(open));
+      menu.textContent = open ? 'Close' : 'Menu';
+    };
+    menu.addEventListener('click', () => set(!nav.classList.contains('open')));
+    addEventListener('keydown', e => {
+      if (e.key === 'Escape' && nav.classList.contains('open')) { set(false); menu.focus(); }
+    });
+    document.addEventListener('click', e => {
+      if (!e.target.closest('.header')) set(false);
+    });
+  }
+
+  document.querySelectorAll('[data-year]').forEach(el => { el.textContent = new Date().getFullYear(); });
+
+  // Photos uncover once as they scroll into view
+  if (!still && 'IntersectionObserver' in window) {
+    const io = new IntersectionObserver(entries => entries.forEach(entry => {
+      if (!entry.isIntersecting) return;
+      entry.target.querySelector('img').classList.add('seen');
+      io.unobserve(entry.target);
+    }), { rootMargin: '0px 0px -12% 0px' });
+    // Clip the image, observe the figure: a fully clipped element never counts as visible
+    document.querySelectorAll('[data-wipe]').forEach(figure => {
+      figure.querySelector('img').classList.add('wipe');
+      io.observe(figure);
+    });
+  }
+
+  // Experience filters, kept in the URL (?show=campaigns)
+  const filters = document.querySelector('.filters');
+  if (filters) {
+    const buttons = [...filters.querySelectorAll('button')];
+    const jobs = [...document.querySelectorAll('.job')];
+    const status = document.getElementById('filter-status');
+    const apply = key => {
+      if (!buttons.some(b => b.dataset.filter === key)) key = 'all';
+      let count = 0;
+      jobs.forEach(job => {
+        job.hidden = key !== 'all' && job.dataset.type !== key;
+        if (!job.hidden) count += 1;
+      });
+      buttons.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.filter === key)));
+      status.textContent = `Showing ${count} ${count === 1 ? 'role' : 'roles'}`;
+      return key;
+    };
+    filters.addEventListener('click', e => {
+      const button = e.target.closest('button');
+      if (!button) return;
+      const update = () => {
+        const key = apply(button.dataset.filter);
+        history.replaceState(null, '', key === 'all' ? location.pathname : `?show=${key}`);
+      };
+      if (document.startViewTransition && !still) document.startViewTransition(update);
+      else update();
+    });
+    filters.hidden = false;
+    apply(new URLSearchParams(location.search).get('show') || 'all');
+  }
+
+  // Photo viewer
+  const box = document.querySelector('.lightbox');
+  if (box && box.showModal) {
+    const image = box.querySelector('img');
+    const caption = box.querySelector('p');
+    document.querySelectorAll('.gallery button').forEach(button => {
+      button.addEventListener('click', () => {
+        const thumb = button.querySelector('img');
+        image.src = thumb.src;
+        image.alt = thumb.alt;
+        image.width = thumb.getAttribute('width');
+        image.height = thumb.getAttribute('height');
+        caption.textContent = button.closest('figure').querySelector('figcaption').textContent;
+        box.showModal();
+      });
+    });
+    box.addEventListener('click', e => {
+      if (e.target === box || e.target.closest('[data-close]')) box.close();
+    });
+  }
+
+  // Cookie choice: analytics stays off until Accept
+  const KEY = 'cookie-consent';
+  const read = () => { try { return localStorage.getItem(KEY); } catch { return null; } };
+  const apply = value => { if (window.gtag) window.gtag('consent', 'update', { analytics_storage: value }); };
+  const status = document.getElementById('cookie-choice-status');
+  const show = value => { if (status) status.textContent = value ? (value === 'granted' ? 'Accepted' : 'Declined') : 'Not set yet'; };
+  const choose = value => {
+    try { localStorage.setItem(KEY, value); } catch {}
+    apply(value);
+    show(value);
+    document.querySelector('.cookie-banner')?.remove();
+  };
+  const stored = read();
+  if (stored === 'granted') apply('granted');
+  show(stored);
+  document.getElementById('accept-cookie-choice')?.addEventListener('click', () => choose('granted'));
+  document.getElementById('decline-cookie-choice')?.addEventListener('click', () => choose('denied'));
+  document.getElementById('reset-cookie-choice')?.addEventListener('click', () => {
+    try { localStorage.removeItem(KEY); } catch {}
+    location.reload();
+  });
+  if (!stored) {
+    const banner = document.createElement('div');
+    banner.className = 'cookie-banner';
+    banner.setAttribute('role', 'region');
+    banner.setAttribute('aria-label', 'Cookie choice');
+    banner.innerHTML = '<p>This site can use Google Analytics cookies to count visits. It works the same if you decline. <a href="/cookies">Cookie policy</a></p><button type="button" data-v="granted">Accept</button><button type="button" data-v="denied">Decline</button>';
+    banner.addEventListener('click', e => { if (e.target.dataset.v) choose(e.target.dataset.v); });
+    document.body.append(banner);
+  }
 })();
