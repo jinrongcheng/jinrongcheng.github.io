@@ -204,6 +204,7 @@ details[open] > :not(summary) { animation: unfold 240ms var(--out); }
   .button.ghost:hover { background: var(--white); color: var(--red-dark); }
   .filters button:not([aria-pressed="true"]):hover { border-color: var(--navy); }
   .gallery button:hover img { transform: scale(1.03); }
+  .role:hover .frame img { transform: scale(1.04); }
   .contact-list a:hover, .more:hover, .footer a:hover { text-decoration-thickness: 3px; }
   .contact-list a:hover { color: var(--red); }
 }
@@ -216,7 +217,33 @@ details[open] > :not(summary) { animation: unfold 240ms var(--out); }
   @view-transition { navigation: auto; }
   ::view-transition-old(root) { animation: 140ms ease both leave; }
   ::view-transition-new(root) { animation: 280ms var(--out) 60ms both arrive; }
-  ::view-transition-group(*) { animation-duration: 260ms; animation-timing-function: var(--in-out); }
+  ::view-transition-group(*) { animation-duration: 300ms; animation-timing-function: var(--in-out); }
+  /* pages slide the way you moved along the menu */
+  html:active-view-transition-type(forward)::view-transition-old(root) { animation: 180ms var(--out) both to-left; }
+  html:active-view-transition-type(forward)::view-transition-new(root) { animation: 380ms var(--out) both from-right; }
+  html:active-view-transition-type(back)::view-transition-old(root) { animation: 180ms var(--out) both to-right; }
+  html:active-view-transition-type(back)::view-transition-new(root) { animation: 380ms var(--out) both from-left; }
+  @keyframes to-left { to { opacity: 0; transform: translateX(-48px); } }
+  @keyframes to-right { to { opacity: 0; transform: translateX(48px); } }
+  @keyframes from-right { from { opacity: 0; transform: translateX(64px); } }
+  @keyframes from-left { from { opacity: 0; transform: translateX(-64px); } }
+
+  /* page titles come up the way the name does */
+  .page-head h1 { animation: title 600ms var(--out) both; }
+  @keyframes title { from { clip-path: inset(0 0 100% 0); transform: translateY(40%); } to { clip-path: inset(-20% -5%); } }
+
+  /* details open and close smoothly where the browser can */
+  details { interpolate-size: allow-keywords; }
+  details::details-content { block-size: 0; overflow: clip; transition: block-size 260ms var(--out), content-visibility 260ms allow-discrete; }
+  details[open]::details-content { block-size: auto; }
+
+  /* the statement lights up as you read down */
+  .statement .word { opacity: 0.22; transition: opacity 240ms ease; }
+  .statement .word.lit { opacity: 1; }
+
+  .role .frame img { transition: clip-path 800ms var(--in-out), transform 600ms var(--out); }
+  .riding .stop img, .riding .stop div { transition: transform 300ms var(--out), opacity 300ms ease; }
+  .riding .stop:not(.here) img { transform: scale(0.9); opacity: 0.55; }
   @keyframes leave { to { opacity: 0; } }
   @keyframes arrive { from { opacity: 0; transform: translateY(10px); } }
 
@@ -313,4 +340,35 @@ details[open] > :not(summary) { animation: unfold 240ms var(--out); }
 /* short or very wide screens: the introduction lands on buildings, so give it a sign to sit on */
 @media (min-aspect-ratio: 1/1) and (max-height: 760px), (min-aspect-ratio: 19/10) {
   .hero-intro { width: min(390px, 100%); background: var(--white); padding: 18px 20px 20px; border-top: 6px solid var(--red); }
+}
+
+/* ---------- responses to what you do ---------- */
+.filters button[aria-pressed="true"] { view-transition-name: filter-pill; }
+
+/* contact rows fill with red from the left */
+.contact-list a { position: relative; isolation: isolate; padding-inline: 16px; }
+.contact-list a::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--red); clip-path: inset(0 100% 0 0); transition: clip-path 220ms var(--out); }
+.contact-list a:focus-visible::before, .contact-list a:active::before { clip-path: inset(0); }
+.contact-list a:focus-visible, .contact-list a:active { color: var(--white); }
+@media (hover: hover) and (pointer: fine) {
+  .contact-list a:hover::before { clip-path: inset(0); }
+  .contact-list a:hover { color: var(--white); }
+}
+
+.copy span { transition: filter 180ms ease, opacity 180ms ease; }
+.copy.changing span { filter: blur(3px); opacity: 0.4; }
+
+/* the red line fills as you ride */
+.riding .track::before { background: var(--line); }
+.riding .track::after { content: ""; position: absolute; left: var(--gutter); right: var(--gutter); top: calc(34vh + 24px); height: 10px; border-radius: 8px; background: var(--red); transform-origin: left; transform: scaleX(var(--ridden, 0)); }
+.riding .stop::before { z-index: 1; }
+
+@media (max-width: 860px) and (prefers-reduced-motion: no-preference) {
+  .js .nav li { opacity: 0; transform: translateX(-12px); transition: opacity 200ms var(--out), transform 200ms var(--out); }
+  .js .nav.open li { opacity: 1; transform: none; }
+  .js .nav.open li:nth-child(2) { transition-delay: 45ms; }
+  .js .nav.open li:nth-child(3) { transition-delay: 85ms; }
+  .js .nav.open li:nth-child(4) { transition-delay: 120ms; }
+  .js .nav.open li:nth-child(5) { transition-delay: 150ms; }
+  .js .nav.open li:nth-child(6) { transition-delay: 175ms; }
 }

@@ -41,9 +41,40 @@
 
   const name = document.querySelector('.hero h1');
   if (name && !still) {
+    let targetX = 0, targetY = 0, x = 0, y = 0, vx = 0, vy = 0, frame = 0;
+    const place = () => {
+      name.style.transform = `translate3d(${x}px, ${Math.min(scrollY, innerHeight) * 0.42 + y}px, 0)`;
+    };
+    const spring = () => {
+      vx = (vx + (targetX - x) * 0.04) * 0.82;
+      vy = (vy + (targetY - y) * 0.04) * 0.82;
+      x += vx;
+      y += vy;
+      place();
+      const moving = Math.abs(vx) + Math.abs(vy) > 0.02;
+      frame = moving ? requestAnimationFrame(spring) : 0;
+    };
+    if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
+      const hero = name.closest('.hero');
+      const aim = (nx, ny) => {
+        targetX = nx; targetY = ny;
+        if (!frame) frame = requestAnimationFrame(spring);
+      };
+      hero.addEventListener('pointermove', e => aim((0.5 - e.clientX / innerWidth) * 36, (0.5 - e.clientY / innerHeight) * 18), { passive: true });
+      hero.addEventListener('pointerleave', () => aim(0, 0));
+    }
+    scrolls.push(place);
+  }
+
+  const statement = document.querySelector('.statement p');
+  if (statement && !still) {
+    statement.innerHTML = statement.textContent.split(' ').map(w => `<span class="word">${w}</span>`).join(' ');
+    const words = [...statement.children];
     scrolls.push(() => {
-      const y = Math.min(scrollY, innerHeight);
-      name.style.transform = `translate3d(0, ${y * 0.42}px, 0)`;
+      const box = statement.getBoundingClientRect();
+      const p = clamp((innerHeight * 0.9 - box.top) / (box.height + innerHeight * 0.3));
+      const lit = Math.round(p * words.length);
+      words.forEach((w, i) => w.classList.toggle('lit', i < lit));
     });
   }
 
@@ -103,6 +134,9 @@
       if (!wide.matches) return;
       const p = clamp((68 - route.getBoundingClientRect().top) / (route.offsetHeight - innerHeight + 68));
       track.style.transform = `translate3d(${-p * travel}px, 0, 0)`;
+      const first = stops[0].offsetLeft, span = stops[stops.length - 1].offsetLeft - first;
+      const line = track.clientWidth - 2 * first;
+      track.style.setProperty('--ridden', (p * span) / line);
       const here = Math.round(p * (stops.length - 1));
       stops.forEach((s, i) => s.classList.toggle('here', i === here));
     };
@@ -124,6 +158,7 @@
     const buttons = [...filters.querySelectorAll('button')];
     const jobs = [...document.querySelectorAll('.job')];
     const status = document.getElementById('filter-status');
+    jobs.forEach((job, i) => { job.style.viewTransitionName = `job-${i}`; });
     const apply = key => {
       if (!buttons.some(b => b.dataset.filter === key)) key = 'all';
       let count = 0;
@@ -154,19 +189,58 @@
   if (box && box.showModal) {
     const image = box.querySelector('img');
     const caption = box.querySelector('p');
+    const morph = change => (document.startViewTransition && !still ? document.startViewTransition(change) : change());
+    let source = null;
+    const close = () => {
+      image.style.viewTransitionName = 'photo';
+      const done = morph(() => {
+        box.close();
+        image.style.viewTransitionName = '';
+        if (source) source.style.viewTransitionName = 'photo';
+      });
+      const clear = () => { if (source) source.style.viewTransitionName = ''; };
+      if (done?.finished) done.finished.finally(clear);
+      else clear();
+    };
     document.querySelectorAll('.gallery button').forEach(button => {
-      button.addEventListener('click', () => {
-        const thumb = button.querySelector('img');
-        image.src = thumb.src;
-        image.alt = thumb.alt;
-        image.width = thumb.getAttribute('width');
-        image.height = thumb.getAttribute('height');
+      button.addEventListener('click', async () => {
+        source = button.querySelector('img');
+        image.src = source.currentSrc || source.src;
+        image.alt = source.alt;
+        image.width = source.getAttribute('width');
+        image.height = source.getAttribute('height');
         caption.textContent = button.closest('figure').querySelector('figcaption').textContent;
-        box.showModal();
+        await image.decode().catch(() => {});
+        source.style.viewTransitionName = 'photo';
+        morph(() => {
+          source.style.viewTransitionName = '';
+          image.style.viewTransitionName = 'photo';
+          box.showModal();
+        });
       });
     });
     box.addEventListener('click', e => {
-      if (e.target === box || e.target.closest('[data-close]')) box.close();
+      if (e.target === box || e.target.closest('[data-close]')) close();
+    });
+    box.addEventListener('cancel', e => { e.preventDefault(); close(); });
+  }
+
+  // Copy the email address, and say so on the button
+  const copy = document.querySelector('[data-copy]');
+  if (copy && navigator.clipboard) {
+    const text = copy.firstElementChild;
+    let timer;
+    const say = words => {
+      copy.classList.add('changing');
+      setTimeout(() => { text.textContent = words; copy.classList.remove('changing'); }, 140);
+    };
+    copy.hidden = false;
+    copy.setAttribute('aria-live', 'polite');
+    copy.addEventListener('click', async () => {
+      clearTimeout(timer);
+      try { await navigator.clipboard.writeText(copy.dataset.copy); say('Copied'); }
+      catch { say('Copy failed, select the address above'); }
+      timer = setTimeout(() => say('Copy email address'), 2000);
     });
   }
 
