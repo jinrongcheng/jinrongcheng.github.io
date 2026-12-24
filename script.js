@@ -134,10 +134,10 @@
       if (!wide.matches) return;
       const p = clamp((68 - route.getBoundingClientRect().top) / (route.offsetHeight - innerHeight + 68));
       track.style.transform = `translate3d(${-p * travel}px, 0, 0)`;
-      const first = stops[0].offsetLeft, span = stops[stops.length - 1].offsetLeft - first;
-      const line = track.clientWidth - 2 * first;
-      track.style.setProperty('--ridden', (p * span) / line);
       const here = Math.round(p * (stops.length - 1));
+      const first = stops[0].offsetLeft;
+      const line = track.clientWidth - 2 * first;
+      track.style.setProperty('--ridden', (stops[here].offsetLeft - first) / line);
       stops.forEach((s, i) => s.classList.toggle('here', i === here));
     };
     measure();

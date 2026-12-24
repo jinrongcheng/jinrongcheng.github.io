@@ -360,7 +360,7 @@ details[open] > :not(summary) { animation: unfold 240ms var(--out); }
 
 /* the red line fills as you ride */
 .riding .track::before { background: var(--line); }
-.riding .track::after { content: ""; position: absolute; left: var(--gutter); right: var(--gutter); top: calc(34vh + 24px); height: 10px; border-radius: 8px; background: var(--red); transform-origin: left; transform: scaleX(var(--ridden, 0)); }
+.riding .track::after { content: ""; position: absolute; left: var(--gutter); right: var(--gutter); top: calc(34vh + 24px); height: 10px; border-radius: 8px; background: var(--red); transform-origin: left; transform: scaleX(var(--ridden, 0)); transition: transform 300ms var(--out); }
 .riding .stop::before { z-index: 1; }
 
 @media (max-width: 860px) and (prefers-reduced-motion: no-preference) {
