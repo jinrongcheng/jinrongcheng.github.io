@@ -35,6 +35,89 @@
     });
   }
 
+  // Scroll effects: the name sinks behind the skyline, the books fill in, the line rolls
+  const scrolls = [];
+  const clamp = v => Math.min(1, Math.max(0, v));
+
+  const name = document.querySelector('.hero h1');
+  if (name && !still) {
+    scrolls.push(() => {
+      const y = Math.min(scrollY, innerHeight);
+      name.style.transform = `translate3d(0, ${y * 0.42}px, 0)`;
+    });
+  }
+
+  const canvas = document.querySelector('.wall canvas');
+  if (canvas) {
+    const TOTAL = 15000, DRIVE = 1576;
+    const label = document.querySelector('[data-books]');
+    const format = new Intl.NumberFormat('en-CA');
+    const ctx = canvas.getContext('2d');
+    let columns, cw, ch, drawn = 0, width = 0;
+    const draw = count => {
+      if (count < drawn) { ctx.clearRect(0, 0, canvas.clientWidth, canvas.clientHeight); drawn = 0; }
+      for (let i = drawn; i < count; i += 1) {
+        const tall = 0.55 + ((i * 7919) % 100) / 300;   // uneven, like spines on a shelf
+        ctx.fillStyle = i < DRIVE ? '#ff3b55' : ['#ffffff', '#aebbd0', '#d9e0ea'][(i * 31) % 3];
+        ctx.fillRect((i % columns) * cw, Math.floor(i / columns) * ch + ch * (0.9 - tall), Math.max(1, cw * 0.62), ch * tall);
+      }
+      drawn = count;
+    };
+    const size = () => {
+      const w = canvas.clientWidth, h = canvas.clientHeight, ratio = Math.min(devicePixelRatio || 1, 2);
+      width = w;
+      canvas.width = w * ratio;
+      canvas.height = h * ratio;
+      ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+      columns = Math.ceil(Math.sqrt(TOTAL * (w / h) * 2.2));
+      cw = w / columns;
+      ch = h / Math.ceil(TOTAL / columns);
+      drawn = 0;
+    };
+    const update = () => {
+      const top = canvas.getBoundingClientRect().top;
+      const p = still ? 1 : clamp((innerHeight - top) / (innerHeight * 0.9));
+      const count = Math.round(TOTAL * p);
+      draw(count);
+      label.textContent = format.format(count);
+    };
+    size();
+    scrolls.push(update);
+    addEventListener('resize', () => { if (canvas.clientWidth !== width) { size(); update(); } });
+  }
+
+  const route = document.querySelector('.route');
+  if (route && !still) {
+    const track = route.querySelector('.track');
+    const stops = [...track.children];
+    const wide = matchMedia('(min-width: 861px) and (min-height: 560px)');
+    let travel = 0;
+    const measure = () => {
+      route.classList.toggle('riding', wide.matches);
+      track.style.transform = '';
+      if (!wide.matches) { route.style.height = ''; return; }
+      travel = Math.max(0, track.scrollWidth - document.documentElement.clientWidth);
+      route.style.height = `${travel + innerHeight}px`;
+    };
+    const roll = () => {
+      if (!wide.matches) return;
+      const p = clamp((68 - route.getBoundingClientRect().top) / (route.offsetHeight - innerHeight + 68));
+      track.style.transform = `translate3d(${-p * travel}px, 0, 0)`;
+      const here = Math.round(p * (stops.length - 1));
+      stops.forEach((s, i) => s.classList.toggle('here', i === here));
+    };
+    measure();
+    scrolls.push(roll);
+    addEventListener('resize', () => { measure(); roll(); });
+  }
+
+  if (scrolls.length) {
+    let queued = false;
+    const run = () => { queued = false; scrolls.forEach(fn => fn()); };
+    addEventListener('scroll', () => { if (!queued) { queued = true; requestAnimationFrame(run); } }, { passive: true });
+    run();
+  }
+
   // Experience filters, kept in the URL (?show=campaigns)
   const filters = document.querySelector('.filters');
   if (filters) {

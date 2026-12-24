@@ -90,18 +90,20 @@ p { margin: 0 0 1em; max-width: 66ch; text-wrap: pretty; }
 .button.light { background: var(--white); border-color: var(--white); color: var(--red-dark); }
 .button.ghost { border-color: var(--white); color: var(--white); }
 
-/* ---------- hero: name set in the sky of the waterfront photo ---------- */
-.hero { position: relative; height: calc(100svh - var(--header)); min-height: 620px; max-height: 1000px; overflow: hidden; background: var(--sky); }
-.hero picture, .hero img { position: absolute; inset: 0; width: 100%; height: 100%; }
-.hero img { object-fit: cover; object-position: 50% 100%; }
-.hero-copy { position: relative; padding-top: clamp(16px, 3vh, 36px); }
-.hero h1 { font-size: min(14.6vw, 21vh, 14.5rem); font-stretch: 64%; line-height: 0.92; white-space: nowrap; }
+/* ---------- hero: the name stands behind the skyline ----------
+   layers: photo, name, the same photo with its sky cut out, introduction */
+.hero { position: relative; height: calc(100svh - var(--header)); min-height: 540px; max-height: 1000px; overflow: hidden; background: var(--sky); }
+.stage { position: absolute; inset: 0; isolation: isolate; }
+.stage picture, .stage img { position: absolute; inset: 0; width: 100%; height: 100%; }
+.stage img { object-fit: cover; object-position: 50% 100%; }
+.stage .front { z-index: 2; pointer-events: none; }
+.hero h1 { position: absolute; z-index: 1; top: 5%; left: 0; right: 0; text-align: center; font-size: min(17vw, 33vh, 21rem); font-stretch: 66%; font-weight: 900; line-height: 0.92; white-space: nowrap; }
 .hero h1 span { display: inline-block; }
-.hero-intro { width: min(330px, 100%); margin-top: clamp(16px, 4vh, 48px); }
-.hero-intro p { font-size: 1.125rem; line-height: 1.5; font-weight: 500; }
-.hero-intro .actions { margin-top: 20px; }
+.hero-copy { position: absolute; z-index: 3; bottom: clamp(20px, 5vh, 56px); left: 0; right: 0; pointer-events: none; }
+.hero-intro { width: min(340px, 100%); pointer-events: auto; }
+.hero-intro p { font-size: 1.125rem; line-height: 1.5; font-weight: 550; }
+.hero-intro .actions { margin-top: 18px; }
 .hero-intro .button:not(.primary) { background: var(--white); }
-.hero-intro .button:not(.primary):hover { background: var(--navy); }
 
 /* ---------- home ---------- */
 .statement { background: var(--navy); color: var(--white); }
@@ -218,14 +220,12 @@ details[open] > :not(summary) { animation: unfold 240ms var(--out); }
   @keyframes leave { to { opacity: 0; } }
   @keyframes arrive { from { opacity: 0; transform: translateY(10px); } }
 
-  /* the one load sequence: the name, then the introduction */
-  .hero h1 span { animation: rise 750ms var(--out) both; }
-  .hero h1 span:nth-child(2) { animation-delay: 70ms; }
-  .hero h1 span:nth-child(3) { animation-delay: 130ms; }
-  .hero-intro { animation: arrive 500ms var(--out) 320ms both; }
-  .hero img { animation: settle 1400ms var(--out) both; transform-origin: 50% 100%; }
-  @keyframes rise { from { clip-path: inset(0 0 100% 0); transform: translateY(30%); } to { clip-path: inset(-10% -5% -10% -5%); transform: none; } }
-  @keyframes settle { from { transform: scale(1.06); } }
+  /* the one load sequence: the name comes up from behind the city */
+  .hero h1 span { animation: rise 1100ms var(--out) both; }
+  .hero h1 span:nth-child(2) { animation-delay: 90ms; }
+  .hero h1 span:nth-child(3) { animation-delay: 170ms; }
+  .hero-intro { animation: arrive 500ms var(--out) 500ms both; }
+  @keyframes rise { from { transform: translateY(105%); opacity: 0; } }
 
   /* photos uncover as they arrive (class added by script, so no-JS stays visible) */
   .wipe { clip-path: inset(0 0 100% 0); transition: clip-path 800ms var(--in-out); }
@@ -260,23 +260,57 @@ details[open] > :not(summary) { animation: unfold 240ms var(--out); }
   .footer .wrap { grid-template-columns: 1fr; }
 }
 
-/* phones and portrait tablets: name, photo, then introduction */
+/* phones and portrait tablets: name in three lines, introduction under the photo */
 @media (max-aspect-ratio: 1/1) {
-  .hero { height: auto; max-height: none; min-height: 0; display: flex; flex-direction: column; }
-  .hero-copy { display: contents; }
-  .hero h1 { order: 1; padding: 20px var(--gutter) 0; font-size: min(25vw, 13svh); line-height: 0.88; }
+  .hero { height: auto; max-height: none; min-height: 0; }
+  .stage { position: relative; height: 154vw; max-height: calc(100svh - var(--header)); min-height: 440px; }
+  .stage img { -webkit-mask-image: none; mask-image: none; }
+  .stage picture { top: auto; height: 100vw; max-height: 76%; }
+  .hero h1 { top: 2%; text-align: left; padding-inline: var(--gutter); font-size: min(26vw, 14svh); line-height: 0.86; }
   .hero h1 span { display: block; }
-  .hero picture { order: 2; position: relative; display: block; height: auto; margin-top: -4vw; }
-  .hero img { position: static; height: auto; aspect-ratio: 1100 / 1200; max-height: 80svh; -webkit-mask-image: linear-gradient(transparent, #000 14%); mask-image: linear-gradient(transparent, #000 14%); }
-  .hero h1 { position: relative; z-index: 1; }
-  .hero-intro { order: 3; width: auto; margin: 0; padding: 24px var(--gutter) 40px; background: var(--white); }
+  .back::before { content: ""; position: absolute; z-index: 1; inset: 0 0 auto; height: 18%; background: linear-gradient(var(--sky), transparent); }
+  .hero-copy { position: static; width: auto; padding: 24px var(--gutter) 40px; background: var(--white); }
+  .hero-intro { width: auto; }
 }
+
+/* ---------- book wall ---------- */
+.wall { background: var(--navy); color: var(--white); }
+.wall h2 { font-size: clamp(4rem, 15vw, 13rem); font-variant-numeric: tabular-nums; }
+.wall p { margin: 16px 0 36px; }
+.wall canvas { display: block; width: 100%; height: clamp(360px, 62vh, 620px); }
+
+/* ---------- the route: a transit line through each role ---------- */
+.route { padding-block: clamp(64px, 9vw, 128px); }
+.track { position: relative; margin: 40px var(--gutter) 0; padding: 0 0 0 36px; list-style: none; }
+.track::before { content: ""; position: absolute; left: 7px; top: 8px; bottom: 8px; width: 8px; border-radius: 8px; background: var(--red); }
+.stop { position: relative; padding-bottom: 36px; }
+.stop::before { content: ""; position: absolute; left: -36px; top: 4px; width: 22px; height: 22px; border-radius: 50%; background: var(--white); border: 6px solid var(--navy); transition: transform 220ms var(--out), background-color 220ms ease; }
+.stop.next::before { border-style: dotted; border-width: 4px; }
+.stop img { display: none; }
+.stop h3 { font-stretch: 72%; font-weight: 800; font-size: 1.7rem; line-height: 1.05; }
+.stop p { margin: 4px 0 0; }
+.stop-when { font-weight: 700; color: var(--red); }
+
+/* wide screens with motion: the page holds still while the line rolls past */
+.route.riding { padding: 0; }
+.riding .route-pin { position: sticky; top: var(--header); height: calc(100svh - var(--header)); overflow: hidden; display: flex; flex-direction: column; justify-content: center; }
+.riding .track { display: flex; width: max-content; margin: clamp(24px, 6vh, 64px) 0 0; padding: 0 var(--gutter); will-change: transform; }
+.riding .track::before { left: var(--gutter); right: var(--gutter); top: calc(34vh + 24px); bottom: auto; width: auto; height: 10px; }
+.riding .stop { width: 340px; padding: 0 40px 0 0; display: grid; grid-template-rows: 34vh auto; row-gap: 62px; }
+.riding .stop::before { left: 0; top: calc(34vh + 16px); width: 26px; height: 26px; }
+.riding .stop.here::before { transform: scale(1.5); background: var(--red); }
+.riding .stop img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 6px; align-self: end; grid-row: 1; }
+.riding .stop div { grid-row: 2; }
 
 /* portrait column on About */
 .sticky img { aspect-ratio: 4 / 5; object-position: 50% 100%; }
 
-/* very wide screens crop the sky away, so put some back behind the name */
+/* very wide screens crop the sky away, so show a little more of it */
 @media (min-aspect-ratio: 19/10) {
-  .hero img { object-position: 50% 45%; }
-  .hero picture::after { content: ""; position: absolute; inset: 0; background: linear-gradient(105deg, rgb(238 241 244 / 0.94) 25%, rgb(238 241 244 / 0.6) 42%, transparent 56%); }
+  .stage img { object-position: 50% 45%; }
+}
+
+/* short or very wide screens: the introduction lands on buildings, so give it a sign to sit on */
+@media (min-aspect-ratio: 1/1) and (max-height: 760px), (min-aspect-ratio: 19/10) {
+  .hero-intro { width: min(390px, 100%); background: var(--white); padding: 18px 20px 20px; border-top: 6px solid var(--red); }
 }
