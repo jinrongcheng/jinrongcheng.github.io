@@ -438,24 +438,29 @@ details[open] > :not(summary) { animation: unfold 240ms var(--out); }
   .job h2 { font-size: 13pt; }
 }
 
-/* ---------- hero fits one screen: whole photo, name in the sky above it ----------
-   on wide screens the photo keeps its shape and its sides fade into the sky */
+/* ---------- hero fits one screen: the photo fills it edge to edge ----------
+   anchored to the bottom, so only sky is trimmed; on wide screens the name sits in front */
 .hero { height: calc(100svh - var(--header)); min-height: 300px; max-height: none; background: #fafbfe; }
 .stage picture { display: block; }
-.stage img { top: auto; bottom: 0; left: 50%; width: auto; height: min(100%, 66.4vw); max-width: none; aspect-ratio: 2400 / 1594; translate: -50% 0;
-  -webkit-mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent), linear-gradient(transparent, #000 12%); -webkit-mask-composite: source-in;
-  mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent), linear-gradient(transparent, #000 12%); mask-composite: intersect; }
-.hero h1 { top: 2%; font-size: min(15vw, 23svh); }
+.stage img { top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 100%; }
+.hero h1 { top: 2%; font-size: min(15vw, 21svh); }
 
-@media (min-aspect-ratio: 1/1) and (max-aspect-ratio: 3/2) {
-  .stage img { -webkit-mask-image: linear-gradient(transparent, #000 12%); mask-image: linear-gradient(transparent, #000 12%); }
+@media (min-aspect-ratio: 8/5) {
+  .stage .front { display: none; }
+}
+@media (min-aspect-ratio: 2/1) {
+  .hero h1 { font-size: min(11vw, 17svh); }
 }
 @media (max-aspect-ratio: 1/1) {
   .hero { height: auto; min-height: 0; }
   .stage { height: calc(100svh - var(--header)); max-height: 166vw; min-height: 440px; }
   .stage picture { top: auto; bottom: 0; height: 110vw; max-height: 73%; }
-  .stage img { left: 0; translate: none; width: 100%; height: 100%; aspect-ratio: auto; object-fit: cover; object-position: 50% 100%; -webkit-mask-image: linear-gradient(transparent, #000 12%); mask-image: linear-gradient(transparent, #000 12%); }
+  .stage img { -webkit-mask-image: linear-gradient(transparent, #000 12%); mask-image: linear-gradient(transparent, #000 12%); }
   .hero h1 { font-size: min(28vw, 14svh); }
   .back::before { display: none; }
 }
 @media (max-aspect-ratio: 1/1) and (min-width: 600px) { .hero h1 { font-size: min(28vw, 11svh); } }
+/* phone held sideways: stack the name beside him so it never covers his face */
+@media (min-aspect-ratio: 8/5) and (max-height: 500px) {
+  .hero h1 { left: 4%; right: auto; font-size: 15svh; }
+}
