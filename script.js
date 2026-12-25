@@ -64,19 +64,6 @@
     scrolls.push(place);
   }
 
-  // Statement words light up as you read down
-  const statement = document.querySelector('.statement p');
-  if (statement && !still) {
-    statement.innerHTML = statement.textContent.trim().split(/\s+/).map(w => `<span class="word">${w}</span>`).join(' ');
-    const words = [...statement.children];
-    scrolls.push(() => {
-      const box = statement.getBoundingClientRect();
-      const p = clamp((innerHeight * 0.9 - box.top) / (box.height + innerHeight * 0.3));
-      const lit = Math.round(p * words.length);
-      words.forEach((w, i) => w.classList.toggle('lit', i < lit));
-    });
-  }
-
   // Book total rolls in like a departure board. Without motion or script it stays plain text.
   const total = document.querySelector('[data-books]');
   if (total && !still && 'IntersectionObserver' in window) {

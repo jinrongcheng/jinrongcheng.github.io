@@ -437,3 +437,20 @@ details[open] > :not(summary) { animation: unfold 240ms var(--out); }
   .job[hidden] { display: none; }
   .job h2 { font-size: 13pt; }
 }
+
+/* ---------- tall hero: the whole photo, with extra sky above for the name ----------
+   the photo is never cropped at the bottom */
+.hero { height: min(74vw, 150svh); min-height: calc(100svh - var(--header)); max-height: none; background: #fafbfe; }
+.stage img { top: auto; bottom: 0; height: auto; }
+.stage .back img { -webkit-mask-image: linear-gradient(transparent, #000 10%); mask-image: linear-gradient(transparent, #000 10%); }
+.hero h1 { top: 1.5vw; font-size: min(16.5vw, 40svh); }
+.hero-copy { bottom: auto; top: calc(100svh - var(--header) - 88px); }
+
+@media (max-aspect-ratio: 1/1) {
+  .hero { height: auto; min-height: 0; }
+  .stage { height: 166vw; max-height: none; }
+  .stage picture { top: auto; bottom: 0; height: 110vw; max-height: none; }
+  .hero h1 { top: 2%; font-size: 30vw; }
+  .back::before { display: none; }
+  .hero-copy { top: auto; }
+}
