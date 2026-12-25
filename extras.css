@@ -45,3 +45,32 @@
 @media (prefers-reduced-motion: reduce) { .jump[open] { animation: none; } .deck li, .tilt { transition: none; } }
 @media print { .ribbon, .snow { display: none !important; } }
 main { overflow-x: clip; }
+
+/* scroll through the lettering into the city */
+.portal { height: 320svh; background: #0b1f3a; position: relative; }
+.portal[hidden] { display: none; }
+.portal-pin { position: sticky; top: var(--header); height: calc(100svh - var(--header)); overflow: hidden; }
+.portal-pin img, .portal-pin canvas { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; }
+.portal-pin img { object-fit: cover; object-position: 68% 60%; }
+.portal-line { position: absolute; left: var(--gutter); right: var(--gutter); top: 10%; margin: 0; max-width: none; text-align: center; color: var(--navy); font-stretch: 68%; font-weight: 850; line-height: 0.95; font-size: clamp(2.4rem, 7vw, 6rem); opacity: 0; text-wrap: balance; }
+
+/* headings widen and settle as they arrive */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .section h2:not(#books-heading), .route h2 { animation: stretch linear both; animation-timeline: view(); animation-range: entry 0% entry 100%; transform-origin: left bottom; }
+    @keyframes stretch { from { font-stretch: 118%; color: var(--red); opacity: 0.15; translate: 0 24px; } }
+  }
+}
+
+/* the spotlight on dark sections */
+.spot { position: relative; isolation: isolate; }
+.spot::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: radial-gradient(420px circle at var(--x, -500px) var(--y, -500px), rgb(255 255 255 / 0.13), transparent 70%); }
+
+/* opening curtain: red then navy lift away, once per visit */
+@media (prefers-reduced-motion: no-preference) {
+  .curtain body::before, .curtain body::after { content: ""; position: fixed; inset: 0; z-index: 100; pointer-events: none; animation: lift 800ms cubic-bezier(0.77, 0, 0.175, 1) forwards; }
+  .curtain body::before { background: var(--red); animation-delay: 420ms; }
+  .curtain body::after { content: "Jin Rong Cheng"; display: grid; place-items: center; background: var(--navy); color: var(--white); z-index: 101; font-stretch: 66%; font-weight: 900; font-size: min(12vw, 8rem); animation-delay: 300ms; }
+  .curtain .hero h1.lettered i { animation-delay: calc(800ms + var(--i) * 55ms); }
+  @keyframes lift { to { translate: 0 -101%; visibility: hidden; } }
+}

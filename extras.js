@@ -234,3 +234,78 @@
     }
   });
 })();
+
+// Fly through the word TORONTO into the city, driven by scroll
+(() => {
+  const portal = document.querySelector('.portal');
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (portal && !still) {
+    portal.hidden = false;
+    const canvas = portal.querySelector('canvas');
+    const ctx = canvas.getContext('2d');
+    const img = portal.querySelector('img');
+    const line = portal.querySelector('.portal-line');
+    let w = 0, h = 0, size = 0, ox = 0, oy = 0, queued = false;
+    const font = () => {
+      ctx.font = `900 ${size}px Archivo, system-ui, sans-serif`;
+      if ('fontStretch' in ctx) ctx.fontStretch = 'extra-condensed';
+      ctx.textBaseline = 'alphabetic';
+    };
+    const measure = () => {
+      const dpr = Math.min(devicePixelRatio || 1, 2);
+      w = canvas.clientWidth; h = canvas.clientHeight;
+      canvas.width = w * dpr; canvas.height = h * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      size = 200; font();
+      size = Math.min(200 * (w * 0.92) / ctx.measureText('TORONTO').width, h * 0.7);
+      font();
+      // zoom into the stem of the second T
+      const left = (w - ctx.measureText('TORONTO').width) / 2;
+      ox = left + ctx.measureText('TORON').width + ctx.measureText('T').width / 2;
+      oy = h / 2 + size * 0.06;
+    };
+    const draw = () => {
+      queued = false;
+      const box = portal.getBoundingClientRect();
+      if (box.bottom < 0 || box.top > innerHeight) return;
+      const p = Math.min(1, Math.max(0, -box.top / Math.max(1, box.height - innerHeight)));
+      const zoom = Math.exp(Math.min(1, p / 0.72) ** 1.6 * Math.log(90));
+      ctx.clearRect(0, 0, w, h);
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.fillStyle = '#0b1f3a';
+      ctx.fillRect(0, 0, w, h);
+      ctx.save();
+      ctx.globalCompositeOperation = 'destination-out';
+      const drift = Math.min(1, p / 0.5);
+      ctx.translate(ox + (w / 2 - ox) * drift, oy + (h / 2 - oy) * drift);
+      ctx.scale(zoom, zoom);
+      ctx.translate(-ox, -oy);
+      font();
+      ctx.textAlign = 'center';
+      ctx.fillText('TORONTO', w / 2, h / 2 + size * 0.36);
+      ctx.restore();
+      canvas.style.opacity = 1 - Math.min(1, Math.max(0, (p - 0.62) / 0.14));
+      img.style.transform = `scale(${(1.25 - p * 0.25).toFixed(3)})`;
+      line.style.opacity = Math.min(1, Math.max(0, (p - 0.76) / 0.12));
+      line.style.translate = `0 ${((1 - Math.min(1, Math.max(0, (p - 0.76) / 0.16))) * 40).toFixed(1)}px`;
+    };
+    const ask = () => { if (!queued) { queued = true; requestAnimationFrame(draw); } };
+    addEventListener('scroll', ask, { passive: true });
+    addEventListener('resize', () => { measure(); ask(); });
+    document.fonts.ready.then(() => { measure(); ask(); });
+    measure();
+    draw();
+  }
+
+  // A spotlight follows the pointer across the dark sections
+  if (!still && matchMedia('(hover: hover) and (pointer: fine)').matches) {
+    document.querySelectorAll('.wall, .contact-band, .footer').forEach(el => {
+      el.classList.add('spot');
+      el.addEventListener('pointermove', e => {
+        const b = el.getBoundingClientRect();
+        el.style.setProperty('--x', `${e.clientX - b.left}px`);
+        el.style.setProperty('--y', `${e.clientY - b.top}px`);
+      }, { passive: true });
+    });
+  }
+})();
