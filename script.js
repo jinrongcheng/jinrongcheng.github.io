@@ -27,32 +27,31 @@
       if (!entry.isIntersecting) return;
       entry.target.querySelector('img').classList.add('seen');
       io.unobserve(entry.target);
-    }), { rootMargin: '0px 0px -12% 0px' });
-    // Clip the image, observe the figure: a fully clipped element never counts as visible
+    }), { rootMargin: '0px 0px -10% 0px' });
     document.querySelectorAll('[data-wipe]').forEach(figure => {
       figure.querySelector('img').classList.add('wipe');
       io.observe(figure);
     });
   }
 
-  // Scroll effects: the name sinks behind the skyline, the books fill in, the line rolls
   const scrolls = [];
   const clamp = v => Math.min(1, Math.max(0, v));
 
+  // Hero name parallax: glides gently behind the Toronto skyline without vanishing
   const name = document.querySelector('.hero h1');
   if (name && !still) {
     let targetX = 0, targetY = 0, x = 0, y = 0, vx = 0, vy = 0, frame = 0;
     const place = () => {
-      name.style.transform = `translate3d(${x}px, ${Math.min(scrollY, innerHeight) * 0.42 + y}px, 0)`;
+      const sink = Math.min(scrollY, innerHeight) * 0.24;
+      name.style.transform = `translate3d(${x.toFixed(2)}px, ${(sink + y).toFixed(2)}px, 0)`;
     };
     const spring = () => {
-      vx = (vx + (targetX - x) * 0.04) * 0.82;
-      vy = (vy + (targetY - y) * 0.04) * 0.82;
+      vx = (vx + (targetX - x) * 0.05) * 0.8;
+      vy = (vy + (targetY - y) * 0.05) * 0.8;
       x += vx;
       y += vy;
       place();
-      const moving = Math.abs(vx) + Math.abs(vy) > 0.02;
-      frame = moving ? requestAnimationFrame(spring) : 0;
+      frame = Math.abs(vx) + Math.abs(vy) > 0.02 ? requestAnimationFrame(spring) : 0;
     };
     if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
       const hero = name.closest('.hero');
@@ -60,63 +59,157 @@
         targetX = nx; targetY = ny;
         if (!frame) frame = requestAnimationFrame(spring);
       };
-      hero.addEventListener('pointermove', e => aim((0.5 - e.clientX / innerWidth) * 36, (0.5 - e.clientY / innerHeight) * 18), { passive: true });
+      hero.addEventListener('pointermove', e => aim((0.5 - e.clientX / innerWidth) * 26, (0.5 - e.clientY / innerHeight) * 14), { passive: true });
       hero.addEventListener('pointerleave', () => aim(0, 0));
     }
     scrolls.push(place);
   }
 
+  // Statement words light up smoothly as you read down
   const statement = document.querySelector('.statement p');
   if (statement && !still) {
-    statement.innerHTML = statement.textContent.split(' ').map(w => `<span class="word">${w}</span>`).join(' ');
+    statement.innerHTML = statement.textContent.trim().split(/\s+/).map(w => `<span class="word">${w}</span>`).join(' ');
     const words = [...statement.children];
     scrolls.push(() => {
       const box = statement.getBoundingClientRect();
-      const p = clamp((innerHeight * 0.9 - box.top) / (box.height + innerHeight * 0.3));
+      const p = clamp((innerHeight * 0.88 - box.top) / (box.height + innerHeight * 0.28));
       const lit = Math.round(p * words.length);
       words.forEach((w, i) => w.classList.toggle('lit', i < lit));
     });
   }
 
-  const canvas = document.querySelector('.wall canvas');
-  if (canvas) {
+  // Book wall: clean library shelves of 15,000 tiny book spines (1,576 in red).
+  // Triggered once when the section comes into view so both the heading number and shelves finish cleanly at 15,000.
+  const wall = document.querySelector('.wall');
+  const canvas = wall?.querySelector('canvas');
+  if (wall && canvas) {
     const TOTAL = 15000, DRIVE = 1576;
-    const label = document.querySelector('[data-books]');
+    const label = wall.querySelector('[data-books]');
     const format = new Intl.NumberFormat('en-CA');
     const ctx = canvas.getContext('2d');
-    let columns, cw, ch, drawn = 0, width = 0;
-    const draw = count => {
-      if (count < drawn) { ctx.clearRect(0, 0, canvas.clientWidth, canvas.clientHeight); drawn = 0; }
-      for (let i = drawn; i < count; i += 1) {
-        const tall = 0.55 + ((i * 7919) % 100) / 300;   // uneven, like spines on a shelf
-        ctx.fillStyle = i < DRIVE ? '#ff3b55' : ['#ffffff', '#aebbd0', '#d9e0ea'][(i * 31) % 3];
-        ctx.fillRect((i % columns) * cw, Math.floor(i / columns) * ch + ch * (0.9 - tall), Math.max(1, cw * 0.62), ch * tall);
-      }
-      drawn = count;
-    };
-    const size = () => {
-      const w = canvas.clientWidth, h = canvas.clientHeight, ratio = Math.min(devicePixelRatio || 1, 2);
+    const paletteOther = ['#f2f5f9', '#d2dbe7', '#aebed2', '#8fa5c0', '#e3e9f2'];
+    const paletteDrive = ['#e8213d', '#ff475e', '#c8102e'];
+
+    let shelves = 12, perShelf = 1250, cw = 1, sh = 30, width = 0, height = 0;
+    let currentCount = 0, animFrame = 0, started = false, finished = false;
+
+    const layout = () => {
+      const w = canvas.clientWidth;
+      const h = canvas.clientHeight;
+      if (!w || !h) return false;
+      const ratio = Math.min(devicePixelRatio || 1, 2);
       width = w;
-      canvas.width = w * ratio;
-      canvas.height = h * ratio;
+      height = h;
+      canvas.width = Math.round(w * ratio);
+      canvas.height = Math.round(h * ratio);
       ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
-      columns = Math.ceil(Math.sqrt(TOTAL * (w / h) * 2.2));
-      cw = w / columns;
-      ch = h / Math.ceil(TOTAL / columns);
-      drawn = 0;
+      shelves = w < 520 ? 18 : w < 900 ? 14 : 12;
+      perShelf = Math.ceil(TOTAL / shelves);
+      sh = h / shelves;
+      cw = w / perShelf;
+      return true;
     };
-    const update = () => {
-      const top = canvas.getBoundingClientRect().top;
-      const p = still ? 1 : clamp((innerHeight - top) / (innerHeight * 0.9));
-      const count = Math.round(TOTAL * p);
-      draw(count);
-      label.textContent = format.format(count);
+
+    const drawShelfRails = () => {
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.14)';
+      for (let r = 0; r < shelves; r += 1) {
+        const y = Math.round((r + 1) * sh - 2);
+        ctx.fillRect(0, y, width, 1.5);
+      }
     };
-    size();
-    scrolls.push(update);
-    addEventListener('resize', () => { if (canvas.clientWidth !== width) { size(); update(); } });
+
+    const drawBooks = count => {
+      ctx.clearRect(0, 0, width, height);
+      drawShelfRails();
+      const clamped = Math.min(TOTAL, Math.max(0, Math.round(count)));
+      const spineW = Math.max(0.7, cw * 0.78);
+      for (let i = 0; i < clamped; i += 1) {
+        const r = Math.floor(i / perShelf);
+        const c = i % perShelf;
+        const hash = ((i * 2654435761) >>> 0);
+        const tallFrac = 0.56 + (hash % 36) / 100; // natural uneven spine heights 0.56..0.91
+        const bookH = Math.max(4, (sh - 5) * tallFrac);
+        const x = c * cw;
+        const y = (r + 1) * sh - 2 - bookH;
+        ctx.fillStyle = i < DRIVE
+          ? paletteDrive[hash % paletteDrive.length]
+          : paletteOther[hash % paletteOther.length];
+        ctx.fillRect(x, y, spineW, bookH);
+      }
+      currentCount = clamped;
+    };
+
+    const setReadout = count => {
+      const clamped = Math.min(TOTAL, Math.max(0, Math.round(count)));
+      if (label) label.textContent = format.format(clamped);
+      wall.style.setProperty('--books-progress', (clamped / TOTAL).toFixed(4));
+    };
+
+    const finishNow = () => {
+      if (animFrame) { cancelAnimationFrame(animFrame); animFrame = 0; }
+      started = true;
+      finished = true;
+      drawBooks(TOTAL);
+      setReadout(TOTAL);
+    };
+
+    const animateIn = () => {
+      if (started) return;
+      started = true;
+      if (still) { finishNow(); return; }
+      const duration = 1150;
+      const startTime = performance.now();
+      const tick = now => {
+        const t = clamp((now - startTime) / duration);
+        const eased = 1 - Math.pow(1 - t, 3.2);
+        const count = Math.round(TOTAL * eased);
+        drawBooks(count);
+        setReadout(count);
+        if (t < 1) {
+          animFrame = requestAnimationFrame(tick);
+        } else {
+          animFrame = 0;
+          finished = true;
+          drawBooks(TOTAL);
+          setReadout(TOTAL);
+        }
+      };
+      animFrame = requestAnimationFrame(tick);
+    };
+
+    if (layout()) {
+      if (still || !('IntersectionObserver' in window)) {
+        finishNow();
+      } else {
+        // Start empty until visible, or finish immediately if user already scrolled past
+        drawBooks(0);
+        setReadout(0);
+        const io = new IntersectionObserver(entries => {
+          const entry = entries[0];
+          if (entry.isIntersecting || entry.boundingClientRect.bottom < innerHeight) {
+            animateIn();
+            io.disconnect();
+          }
+        }, { threshold: 0.2 });
+        io.observe(wall);
+        // Safety net if user jumps directly below the section
+        if (wall.getBoundingClientRect().top < innerHeight * 0.8) {
+          animateIn();
+          io.disconnect();
+        }
+      }
+    }
+
+    addEventListener('resize', () => {
+      if (canvas.clientWidth === width && canvas.clientHeight === height) return;
+      if (layout()) {
+        drawBooks(finished ? TOTAL : currentCount);
+        setReadout(finished ? TOTAL : currentCount);
+      }
+    });
   }
 
+  // Transit route line: horizontal pinned scroll on desktop, vertical list on mobile
   const route = document.querySelector('.route');
   if (route && !still) {
     const track = route.querySelector('.track');
@@ -132,13 +225,15 @@
     };
     const roll = () => {
       if (!wide.matches) return;
-      const p = clamp((68 - route.getBoundingClientRect().top) / (route.offsetHeight - innerHeight + 68));
-      track.style.transform = `translate3d(${-p * travel}px, 0, 0)`;
+      const denom = Math.max(1, route.offsetHeight - innerHeight + 68);
+      const p = clamp((68 - route.getBoundingClientRect().top) / denom);
+      track.style.transform = `translate3d(${(-p * travel).toFixed(2)}px, 0, 0)`;
+      track.style.setProperty('--ridden', p.toFixed(4));
       const here = Math.round(p * (stops.length - 1));
-      const first = stops[0].offsetLeft;
-      const line = track.clientWidth - 2 * first;
-      track.style.setProperty('--ridden', (stops[here].offsetLeft - first) / line);
-      stops.forEach((s, i) => s.classList.toggle('here', i === here));
+      stops.forEach((s, i) => {
+        s.classList.toggle('here', i === here);
+        s.classList.toggle('passed', i < here);
+      });
     };
     measure();
     scrolls.push(roll);
@@ -167,7 +262,7 @@
         if (!job.hidden) count += 1;
       });
       buttons.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.filter === key)));
-      status.textContent = `Showing ${count} ${count === 1 ? 'role' : 'roles'}`;
+      if (status) status.textContent = `Showing ${count} ${count === 1 ? 'role' : 'roles'}`;
       return key;
     };
     filters.addEventListener('click', e => {
@@ -184,13 +279,14 @@
     apply(new URLSearchParams(location.search).get('show') || 'all');
   }
 
-  // Photo viewer
+  // Photo viewer with proper focus restoration
   const box = document.querySelector('.lightbox');
   if (box && box.showModal) {
     const image = box.querySelector('img');
     const caption = box.querySelector('p');
     const morph = change => (document.startViewTransition && !still ? document.startViewTransition(change) : change());
     let source = null;
+    let triggerBtn = null;
     const close = () => {
       image.style.viewTransitionName = 'photo';
       const done = morph(() => {
@@ -198,12 +294,16 @@
         image.style.viewTransitionName = '';
         if (source) source.style.viewTransitionName = 'photo';
       });
-      const clear = () => { if (source) source.style.viewTransitionName = ''; };
-      if (done?.finished) done.finished.finally(clear);
-      else clear();
+      const finish = () => {
+        if (source) source.style.viewTransitionName = '';
+        if (triggerBtn) triggerBtn.focus({ preventScroll: true });
+      };
+      if (done?.finished) done.finished.finally(finish);
+      else finish();
     };
     document.querySelectorAll('.gallery button').forEach(button => {
       button.addEventListener('click', async () => {
+        triggerBtn = button;
         source = button.querySelector('img');
         image.src = source.currentSrc || source.src;
         image.alt = source.alt;
@@ -225,7 +325,7 @@
     box.addEventListener('cancel', e => { e.preventDefault(); close(); });
   }
 
-  // Copy the email address, and say so on the button
+  // Copy email address button
   const copy = document.querySelector('[data-copy]');
   if (copy && navigator.clipboard) {
     const text = copy.firstElementChild;
@@ -238,9 +338,9 @@
     copy.setAttribute('aria-live', 'polite');
     copy.addEventListener('click', async () => {
       clearTimeout(timer);
-      try { await navigator.clipboard.writeText(copy.dataset.copy); say('Copied'); }
-      catch { say('Copy failed, select the address above'); }
-      timer = setTimeout(() => say('Copy email address'), 2000);
+      try { await navigator.clipboard.writeText(copy.dataset.copy); say('Copied email address'); }
+      catch { say('Copy failed — select the address above'); }
+      timer = setTimeout(() => say('Copy email address'), 2200);
     });
   }
 
