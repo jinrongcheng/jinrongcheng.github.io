@@ -77,42 +77,49 @@
     });
   }
 
-  // Clean books count-up (triggers while heading is clearly visible, guaranteed to finish at 15,000)
-  const booksEl = document.querySelector('[data-books]');
-  if (booksEl) {
-    const TOTAL = 15000;
-    const format = new Intl.NumberFormat('en-CA');
-    let started = false;
-    const countUp = () => {
-      if (started) return;
-      started = true;
-      if (still) { booksEl.textContent = format.format(TOTAL); return; }
-      const duration = 1000;
-      const startTime = performance.now();
-      const tick = now => {
-        const t = clamp((now - startTime) / duration);
-        const eased = 1 - Math.pow(1 - t, 3.2);
-        booksEl.textContent = format.format(Math.round(TOTAL * eased));
-        if (t < 1) requestAnimationFrame(tick);
-        else booksEl.textContent = format.format(TOTAL);
-      };
-      requestAnimationFrame(tick);
-    };
-    const host = booksEl.closest('.wall') || booksEl;
-    if (still || !('IntersectionObserver' in window)) {
-      booksEl.textContent = format.format(TOTAL);
-    } else if (host.getBoundingClientRect().top < innerHeight * 0.85) {
-      countUp();
-    } else {
-      booksEl.textContent = '0';
-      const io = new IntersectionObserver(entries => {
-        if (entries[0].isIntersecting || entries[0].boundingClientRect.bottom < innerHeight) {
-          countUp();
-          io.disconnect();
-        }
-      }, { threshold: 0.25 });
-      io.observe(host);
-    }
+  // Book total rolls in like a departure board. Without motion or script it stays plain text.
+  const total = document.querySelector('[data-books]');
+  if (total && !still && 'IntersectionObserver' in window) {
+    const value = total.textContent.trim();
+    let column = 0;
+    const reels = [...value].map(ch => {
+      if (!/\d/.test(ch)) return `<span>${ch}</span>`;
+      const turns = Array.from({ length: 20 }, (_, i) => `<span>${i % 10}</span>`).join('');
+      return `<span class="reel"><span style="--to:${10 + Number(ch)};--n:${column++}">${turns}</span></span>`;
+    }).join('');
+    total.innerHTML = `<span class="sr">${value}</span><span class="board" aria-hidden="true">${reels}</span>`;
+    const io = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      total.classList.add('rolled');
+      io.disconnect();
+    }, { threshold: 0.6 });
+    io.observe(total.closest('h2'));
+  }
+
+  // Days until each event, by the Toronto calendar
+  const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Toronto' }).format(new Date());
+  document.querySelectorAll('.countdown').forEach(el => {
+    const days = Math.round((Date.parse(el.dataset.start) - Date.parse(today)) / 864e5);
+    if (today > el.dataset.end) el.textContent = 'This conference has wrapped up';
+    else if (days <= 0) el.textContent = 'On now';
+    else el.textContent = days === 1 ? 'Starts tomorrow' : `${days} days away`;
+    el.hidden = false;
+  });
+
+  const clock = document.querySelector('[data-clock]');
+  if (clock) {
+    const format = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Toronto', hour: 'numeric', minute: '2-digit' });
+    const tick = () => { clock.textContent = `It’s ${format.format(new Date())} in Toronto.`; };
+    tick();
+    setInterval(tick, 30000);
+  }
+
+  // Printable experience page, with every detail open
+  const print = document.querySelector('[data-print]');
+  if (print) {
+    print.hidden = false;
+    print.addEventListener('click', () => window.print());
+    addEventListener('beforeprint', () => document.querySelectorAll('details').forEach(d => { d.open = true; }));
   }
 
   // Transit route line
@@ -224,6 +231,29 @@
           box.showModal();
         });
       });
+    });
+    // Previous and next: buttons, arrow keys and swipe
+    const all = [...document.querySelectorAll('.gallery button')];
+    const step = by => {
+      triggerBtn = all[(all.indexOf(triggerBtn) + by + all.length) % all.length];
+      source = triggerBtn.querySelector('img');
+      image.src = source.getAttribute('src');
+      image.alt = source.alt;
+      image.width = source.getAttribute('width');
+      image.height = source.getAttribute('height');
+      caption.textContent = triggerBtn.closest('figure').querySelector('figcaption').textContent;
+      if (!still) image.animate([{ opacity: 0, transform: `translateX(${by * 32}px)` }, { opacity: 1, transform: 'none' }], { duration: 220, easing: 'cubic-bezier(0.23, 1, 0.32, 1)' });
+    };
+    box.querySelectorAll('[data-step]').forEach(b => b.addEventListener('click', () => step(Number(b.dataset.step))));
+    box.addEventListener('keydown', e => {
+      if (e.key === 'ArrowLeft') step(-1);
+      if (e.key === 'ArrowRight') step(1);
+    });
+    let startX = null;
+    image.addEventListener('pointerdown', e => { startX = e.clientX; image.setPointerCapture(e.pointerId); });
+    image.addEventListener('pointerup', e => {
+      if (startX !== null && Math.abs(e.clientX - startX) > 50) step(e.clientX < startX ? 1 : -1);
+      startX = null;
     });
     box.addEventListener('click', e => {
       if (e.target === box || e.target.closest('[data-close]')) close();

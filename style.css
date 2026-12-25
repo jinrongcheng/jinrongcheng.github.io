@@ -395,3 +395,45 @@ details[open] > :not(summary) { animation: unfold 240ms var(--out); }
   .hero-copy { position: static; width: auto; padding: 20px var(--gutter) 32px; background: var(--white); }
   .hero-intro { width: auto; }
 }
+
+/* ---------- departure-board total ---------- */
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.board { display: inline-flex; vertical-align: bottom; line-height: 1; }
+.board > span { display: block; height: 1em; }
+.reel { overflow: hidden; }
+.reel > span { display: block; transition: transform calc(1100ms + var(--n) * 220ms) var(--out); }
+.reel span span { display: block; height: 1em; }
+.rolled .reel > span { transform: translateY(calc(var(--to) * -1em)); }
+
+.countdown { font-weight: 700; color: var(--red); font-variant-numeric: tabular-nums; }
+.brief { margin-top: 24px; border-top: 2px solid var(--navy); }
+.brief details { margin: 0; border-bottom: 1px solid var(--line); }
+.brief summary { display: flex; justify-content: space-between; min-height: 56px; }
+.brief p { padding-bottom: 16px; margin: 0; }
+.lightbox-bar { flex-wrap: wrap; }
+.lightbox-nav { display: flex; gap: 8px; }
+.lightbox img { touch-action: pan-y; user-select: none; -webkit-user-drag: none; }
+.print { margin-bottom: 24px; }
+
+/* reading progress under the header */
+@supports (animation-timeline: scroll()) {
+  .header::after { content: ""; position: absolute; left: 0; right: 0; bottom: -2px; height: 3px; background: var(--red); transform-origin: left; animation: progress linear both; animation-timeline: scroll(root); }
+  @keyframes progress { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+}
+
+/* the opening photo settles into place */
+@media (prefers-reduced-motion: no-preference) {
+  .stage { animation: settle 1100ms var(--out) both; transform-origin: 50% 100%; }
+  @keyframes settle { from { transform: scale(1.04); } }
+}
+
+@media print {
+  .header, .footer, .filters, .print, .contact-band, .cookie-banner, .skip, #filter-status, summary { display: none !important; }
+  body { font-size: 10pt; line-height: 1.4; }
+  h1 { font-size: 28pt; }
+  .page-head { padding-block: 0 12pt; }
+  .wrap { width: 100%; }
+  .job { grid-template-columns: 110pt 1fr; gap: 0 16pt; padding: 8pt 0; break-inside: avoid; }
+  .job[hidden] { display: none; }
+  .job h2 { font-size: 13pt; }
+}
