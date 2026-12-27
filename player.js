@@ -12,7 +12,7 @@
   root.className = 'vp';
   root.setAttribute('aria-label', 'Soundtrack player');
   root.innerHTML = `
-    <span class="vp-ground" aria-hidden="true"></span><p class="vp-invite" aria-hidden="true"><small>Toronto</small><em class="vp-elect">Elect</em><strong>Jin Rong Cheng</strong><span>Click on this<br>soundtrack &#8594;</span></p>
+    <span class="vp-ground" aria-hidden="true"></span><p class="vp-invite" aria-hidden="true"><small>Toronto</small><em class="vp-elect"><span>Elect</span></em><strong>Jin Rong Cheng</strong><span>Click on this<br>soundtrack &#8594;</span></p>
     <div class="vp-card">
       <button type="button" class="vp-turntable" aria-expanded="false" aria-label="Soundtrack: ${SONG}">
         <span class="vp-disc"><span class="vp-label" style="background-image:url(${COVER})"></span></span><span class="vp-lid" aria-hidden="true"></span><span class="vp-brand" aria-hidden="true">PIONEER&nbsp; PL-7</span><span class="vp-controls" aria-hidden="true"></span>
@@ -58,7 +58,7 @@
     if (loading || controller) return;
     loading = true;
     window.onSpotifyIframeApiReady = api => {
-      api.createController(root.querySelector('.vp-embed > div'), { uri: `spotify:track:${ID}`, width: '100%', height: 80 }, c => {
+      api.createController(root.querySelector('.vp-embed > div'), { uri: `spotify:track:${ID}`, width: '100%', height: 88 }, c => {
         controller = c;
         c.addListener('ready', () => { if (wanted) { wanted = false; start(); } });
         c.addListener('playback_update', e => reflect(!e.data.isPaused && !e.data.isBuffering));
