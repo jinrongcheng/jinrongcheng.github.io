@@ -15,7 +15,7 @@
     <span class="vp-ground" aria-hidden="true"></span><p class="vp-invite" aria-hidden="true"><em class="vp-elect"><span>Elect</span></em><strong>Jin Rong Cheng</strong><span>Click on this<br>soundtrack &#8594;</span></p>
     <div class="vp-card">
       <button type="button" class="vp-turntable" aria-expanded="false" aria-label="Soundtrack: ${SONG}">
-        <span class="vp-disc"><span class="vp-label" style="background-image:url(${COVER})"></span></span><span class="vp-lid" aria-hidden="true"></span><span class="vp-brand" aria-hidden="true">PIONEER&nbsp; PL-7</span><span class="vp-controls" aria-hidden="true"></span>
+        <span class="vp-disc"><span class="vp-label" style="background-image:url(${COVER})"></span></span><span class="vp-lid" aria-hidden="true"><b></b><b></b><b></b></span><span class="vp-brand" aria-hidden="true">PIONEER&nbsp; PL-7</span><span class="vp-controls" aria-hidden="true"></span>
         <svg class="vp-arm" viewBox="0 0 100 100" aria-hidden="true"><g><path d="M88 12V55L85 64"/><path class="vp-head" d="M85.6 61.5L83.4 68"/></g><circle cx="88" cy="12" r="6"/></svg>
       </button>
       <div class="vp-more"><div>
