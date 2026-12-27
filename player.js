@@ -132,7 +132,7 @@
   });
   const curtain = document.createElement('div');
   curtain.className = 'page-curtain'; curtain.setAttribute('aria-hidden', 'true');
-  curtain.innerHTML = '<p>Jin Rong Cheng</p>';
+  curtain.innerHTML = '<div class="curtain-inner"><small>Toronto, Ontario</small><p>Jin Rong<br>Cheng</p><span class="curtain-bars"><i></i><i></i><i></i></span></div>';
   document.body.append(curtain);
   const swap = async (url, push) => {
     curtain.classList.add('on');
