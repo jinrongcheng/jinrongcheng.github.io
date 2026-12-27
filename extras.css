@@ -86,3 +86,23 @@ main { overflow-x: clip; }
 .hero h1 { white-space: normal; line-height: 0.86; }
 .hero h1 span:nth-of-type(-n+2) { display: inline-block; }
 .hero h1 span:nth-of-type(3) { display: block; }
+
+/* music toggle in the header */
+.music { display: inline-flex; align-items: center; gap: 8px; margin-left: auto; background: none; border: 0; padding: 8px 4px; font-weight: 700; font-size: 0.95rem; }
+.header .wrap .music + .menu-button { margin-left: 12px; }
+@media (min-width: 861px) { .header .wrap .music { order: 1; margin-left: 0; } .header .wrap .nav { margin-left: auto; } }
+.music-bars { display: inline-flex; align-items: flex-end; gap: 2px; height: 14px; }
+.music-bars i { width: 3px; height: 4px; background: currentColor; }
+.music[aria-pressed="true"] { color: var(--red); }
+.music[aria-pressed="true"] i { height: 14px; }
+@media (prefers-reduced-motion: no-preference) {
+  .music[aria-pressed="true"] i { animation: eq 900ms ease-in-out infinite alternate; transform-origin: bottom; }
+  .music[aria-pressed="true"] i:nth-child(2) { animation-delay: -600ms; }
+  .music[aria-pressed="true"] i:nth-child(3) { animation-delay: -300ms; }
+  @keyframes eq { from { scale: 1 0.25; } }
+}
+@media print { .music { display: none; } }
+
+/* lift the name a touch so less of "Cheng" is hidden */
+@media (min-aspect-ratio: 1/1) { .hero h1 { margin-top: -0.075em; } }
+@media (max-width: 380px) { .music span:last-child { display: none; } }
