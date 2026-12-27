@@ -19,6 +19,25 @@
     button.setAttribute('aria-expanded', String(!open)); if(detail)detail.hidden=open;
   }));
 
+  // Accessible image lightbox for the archive and media galleries.
+  const galleryFigures = $('.gallery-grid figure');
+  if (galleryFigures.length) {
+    const dialog = document.createElement('dialog'); dialog.className = 'archive-lightbox';
+    const close = document.createElement('button'); close.type = 'button'; close.className = 'archive-lightbox-close'; close.textContent = 'Close'; close.setAttribute('aria-label','Close image');
+    const preview = document.createElement('img'); preview.alt = '';
+    const caption = document.createElement('p');
+    dialog.append(close,preview,caption); document.body.append(dialog);
+    close.addEventListener('click',()=>dialog.close());
+    dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close();});
+    galleryFigures.forEach(figure=>{
+      const image=$('img',figure); if(!image)return;
+      const button=document.createElement('button');button.type='button';button.className='archive-image-button';button.setAttribute('aria-label','Enlarge image: '+(image.alt||'Photograph'));
+      image.replaceWith(button);button.append(image);
+      button.addEventListener('click',()=>{preview.src=image.currentSrc||image.src;preview.alt=image.alt;caption.textContent=$('figcaption',figure)?.textContent||image.alt;dialog.showModal();close.focus();});
+    });
+    dialog.addEventListener('close',()=>{preview.removeAttribute('src');});
+  }
+
   // Searchable archive and notebook.
   const search = $('[data-search]');
   if(search){const cards=$$('[data-search-card]');search.addEventListener('input',()=>{const q=search.value.trim().toLowerCase();cards.forEach(c=>c.hidden=!c.textContent.toLowerCase().includes(q));});}
