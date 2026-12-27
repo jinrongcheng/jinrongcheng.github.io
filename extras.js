@@ -174,7 +174,7 @@
   }
 
   // Quick jump: press / or Ctrl/Cmd+K
-  const pages = [['Home', '/'], ['About', '/about'], ['Experience', '/experience'], ['Projects', '/projects'], ['Events', '/events'], ['Off the Clock', '/social'], ['Contact', '/contact'], ['Media', '/media'],
+  const pages = [['Home', '/'], ['About', '/about'], ['Experience', '/experience'], ['Projects', '/projects'], ['Events', '/events'], ['Personal', '/social'], ['Contact', '/contact'], ['Media', '/media'],
     ['Campaign work', '/experience?show=campaigns'], ['Youth Impact Network of Canada', '/projects#yinc'], ['Send an email', 'mailto:jinrong.cheng0920@gmail.com']];
   const jump = document.createElement('dialog');
   if (jump.showModal) {

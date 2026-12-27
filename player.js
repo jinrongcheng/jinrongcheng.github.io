@@ -148,8 +148,8 @@
     if (push) history.pushState(null, '', url);
     scrollTo(0, 0);
     await rerun('/script.js?v=53');
-    await rerun('/extras.js?v=53');
-    if (doc.querySelector('[data-instagram]')) await rerun('/social.js?v=53');
+    await rerun('/extras.js?v=69');
+    if (doc.querySelector('[data-instagram]')) await rerun('/social.js?v=69');
     clear();
     curtain.classList.remove('on');
   };
