@@ -12,7 +12,7 @@
   root.className = 'vp';
   root.setAttribute('aria-label', 'Soundtrack player');
   root.innerHTML = `
-    <span class="vp-ground" aria-hidden="true"></span><p class="vp-invite" aria-hidden="true"><small>Toronto</small><strong>Jin Rong Cheng</strong><span>Play the soundtrack &#8594;</span></p>
+    <span class="vp-ground" aria-hidden="true"></span><p class="vp-invite" aria-hidden="true"><small>Toronto</small><em class="vp-elect">Elect</em><strong>Jin Rong Cheng</strong><span>Play the soundtrack &#8594;</span></p>
     <div class="vp-card">
       <button type="button" class="vp-turntable" aria-expanded="false" aria-label="Soundtrack: ${SONG}">
         <span class="vp-disc"><span class="vp-label" style="background-image:url(${COVER})"></span></span>
@@ -135,7 +135,7 @@
   curtain.innerHTML = '<div class="curtain-inner"><small>Toronto, Ontario</small><p>Jin Rong<br>Cheng</p><span class="curtain-bars"><i></i><i></i><i></i></span></div>';
   document.body.append(curtain);
   const swap = async (url, push) => {
-    curtain.classList.add('on');
+    curtain.classList.add('on'); setTimeout(() => curtain.classList.remove('on'), 3000);
     await new Promise(r => setTimeout(r, 320));
     const html = await (await fetch(url)).text();
     const doc = new DOMParser().parseFromString(html, 'text/html');
