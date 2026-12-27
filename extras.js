@@ -1,4 +1,4 @@
-// Extras: snow, name letters, ribbon, counters, photo stack, photo tilt, quick jump, confetti.
+// Extras: snow, name letters, counters, photo stack, photo tilt, quick jump, confetti.
 (() => {
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
@@ -91,15 +91,6 @@
       }, { passive: true });
       hero.addEventListener('pointerleave', () => letters.forEach(l => { l.style.translate = ''; l.classList.remove('lit'); }));
     }
-  }
-
-  // Campaign ribbon slides as you scroll
-  const ribbon = document.querySelector('.ribbon p');
-  if (ribbon && !still) {
-    let queued = false;
-    const slide = () => { queued = false; ribbon.style.transform = `translate3d(${(-scrollY * 0.35) % (ribbon.scrollWidth / 3)}px,0,0)`; };
-    addEventListener('scroll', () => { if (!queued) { queued = true; requestAnimationFrame(slide); } }, { passive: true });
-    slide();
   }
 
   // Numbers count up the first time they show
@@ -235,65 +226,8 @@
   });
 })();
 
-// Fly through the word TORONTO into the city, driven by scroll
 (() => {
-  const portal = document.querySelector('.portal');
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (portal && !still) {
-    portal.hidden = false;
-    const canvas = portal.querySelector('canvas');
-    const ctx = canvas.getContext('2d');
-    const img = portal.querySelector('img');
-    let w = 0, h = 0, size = 0, ox = 0, oy = 0, queued = false;
-    const font = () => {
-      ctx.font = `900 ${size}px Archivo, system-ui, sans-serif`;
-      if ('fontStretch' in ctx) ctx.fontStretch = 'extra-condensed';
-      ctx.textBaseline = 'alphabetic';
-    };
-    const measure = () => {
-      const dpr = Math.min(devicePixelRatio || 1, 2);
-      w = canvas.clientWidth; h = canvas.clientHeight;
-      canvas.width = w * dpr; canvas.height = h * dpr;
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      size = 200; font();
-      size = Math.min(200 * (w * 0.92) / ctx.measureText('TORONTO').width, h * 0.7);
-      font();
-      // zoom into the stem of the second T
-      const left = (w - ctx.measureText('TORONTO').width) / 2;
-      ox = left + ctx.measureText('TORON').width + ctx.measureText('T').width / 2;
-      oy = h / 2 + size * 0.06;
-    };
-    const draw = () => {
-      queued = false;
-      const box = portal.getBoundingClientRect();
-      if (box.bottom < 0 || box.top > innerHeight) return;
-      const p = Math.min(1, Math.max(0, -box.top / Math.max(1, box.height - innerHeight)));
-      const zoom = Math.exp(Math.min(1, p / 0.72) ** 1.6 * Math.log(90));
-      ctx.clearRect(0, 0, w, h);
-      ctx.globalCompositeOperation = 'source-over';
-      ctx.fillStyle = '#0b1f3a';
-      ctx.fillRect(0, 0, w, h);
-      ctx.save();
-      ctx.globalCompositeOperation = 'destination-out';
-      const drift = Math.min(1, p / 0.5);
-      ctx.translate(ox + (w / 2 - ox) * drift, oy + (h / 2 - oy) * drift);
-      ctx.scale(zoom, zoom);
-      ctx.translate(-ox, -oy);
-      font();
-      ctx.textAlign = 'center';
-      ctx.fillText('TORONTO', w / 2, h / 2 + size * 0.36);
-      ctx.restore();
-      canvas.style.opacity = 1 - Math.min(1, Math.max(0, (p - 0.62) / 0.14));
-      img.style.transform = `scale(${(1.25 - p * 0.25).toFixed(3)})`;
-    };
-    const ask = () => { if (!queued) { queued = true; requestAnimationFrame(draw); } };
-    addEventListener('scroll', ask, { passive: true });
-    addEventListener('resize', () => { measure(); ask(); });
-    document.fonts.ready.then(() => { measure(); ask(); });
-    measure();
-    draw();
-  }
-
   // A spotlight follows the pointer across the dark sections
   if (!still && matchMedia('(hover: hover) and (pointer: fine)').matches) {
     document.querySelectorAll('.wall, .contact-band, .footer').forEach(el => {
@@ -305,21 +239,4 @@
       }, { passive: true });
     });
   }
-})();
-
-// Name strip under the hero: Toronto time and the next event
-(() => {
-  const now = document.querySelector('[data-now]');
-  if (!now) return;
-  const zone = { timeZone: 'America/Toronto' };
-  const clock = new Intl.DateTimeFormat('en-CA', { ...zone, hour: 'numeric', minute: '2-digit' });
-  const tick = () => { now.textContent = `${clock.format(new Date())} right now`; };
-  tick();
-  setInterval(tick, 30000);
-  const today = new Intl.DateTimeFormat('en-CA', zone).format(new Date());
-  const next = [['Canada Model UN', '2027-03-12', '2027-03-14'], ['Toronto Model UN', '2027-04-02', '2027-04-04']].find(e => today <= e[2]);
-  if (!next) return;
-  const days = Math.round((Date.parse(next[1]) - Date.parse(today)) / 864e5);
-  document.querySelector('[data-next]').textContent = next[0];
-  document.querySelector('[data-next-in]').textContent = days <= 0 ? 'On now' : days === 1 ? 'Starts tomorrow' : `In ${days} days`;
 })();
