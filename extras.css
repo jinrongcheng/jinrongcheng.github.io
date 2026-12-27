@@ -216,7 +216,6 @@ main { overflow-x: clip; }
 
 /* sign proportions like a real 24x18 coroplast sign, ELECT ribbon top right */
 .vp-invite { width: 216px; aspect-ratio: 4 / 3; display: flex; flex-direction: column; justify-content: center; overflow: hidden; }
-.vp-elect { position: absolute; top: 16px; right: -34px; rotate: 38deg; padding: 3px 40px; background: #fff; color: #063a7d; font-size: 0.62rem; font-weight: 900; font-style: normal; letter-spacing: 0.22em; text-transform: uppercase; box-shadow: 0 2px 6px rgb(0 0 0 / 0.25); }
 .vp-invite strong { font-size: 1.18rem; }
 .vp-ground { width: 230px; }
 /* curtain: simple reliable top wipe */
@@ -228,7 +227,6 @@ main { overflow-x: clip; }
 .vp-invite { overflow: visible; width: 232px; bottom: 52px; }
 .vp-invite strong { font-size: 1.08rem; letter-spacing: 0; }
 .vp-invite span { font-size: 0.82rem; letter-spacing: 0.06em; white-space: nowrap; }
-.vp-elect { top: 14px; right: -26px; clip-path: polygon(18% 0, 100% 0, 100% 100%, 0 100%); }
 .vp-invite::before, .vp-invite::after { height: 56px; z-index: 2; }
 .vp-ground { z-index: -1; bottom: 0; }
 .vp { isolation: isolate; }
@@ -239,7 +237,6 @@ main { overflow-x: clip; }
 .vp-invite strong { font-size: clamp(1.15rem, 1.9vw, 1.5rem); }
 .vp-invite span { font-size: clamp(0.9rem, 1.35vw, 1.08rem); }
 .vp-invite small { font-size: clamp(0.6rem, 0.9vw, 0.72rem); }
-.vp-elect { top: 20px; right: -18px; padding: 4px 34px; font-size: 0.68rem; }
 .vp-turntable { border-radius: 8px; background: linear-gradient(160deg, #e9ebee, #c6c9cf 55%, #aeb3bb);
   box-shadow: inset 0 1px 0 #fff, inset 0 -7px 0 #26282c, 0 12px 26px rgb(11 31 58 / 0.3); overflow: visible; }
 .vp-turntable::before { content: ""; position: absolute; inset: -4% -2% auto; height: 46%; z-index: 3;
@@ -256,7 +253,6 @@ main { overflow-x: clip; }
 /* cover, ribbon and arrow fixes */
 .vp-invite { right: calc(100% + 30px); width: clamp(220px, 23vw, 290px); }
 .vp-invite span { font-size: clamp(1rem, 1.6vw, 1.28rem); }
-.vp-elect { right: -10px; top: 18px; }
 .vp-turntable::before { inset: 0; height: auto; border-radius: 8px; }
 .vp:hover .vp-turntable::before { transform: perspective(600px) rotateX(64deg) translateY(-46%); opacity: 0.4; }
 .vp.open .vp-turntable::before { transform: perspective(600px) rotateX(78deg) translateY(-72%); opacity: 0.22; }
@@ -271,7 +267,6 @@ main { overflow-x: clip; }
 .vp-invite small { font-size: 4.2cqw; }
 .vp-invite strong { font-size: 8.6cqw; }
 .vp-invite span { font-size: 7.4cqw; letter-spacing: 0.02em; }
-.vp-elect { font-size: 4.6cqw; right: -6px; top: 9%; }
 /* dust cover stands open behind the deck, clearly visible */
 .vp-turntable::before { background: linear-gradient(160deg, rgb(255 255 255 / 0.5), rgb(170 200 228 / 0.28));
   border: 2px solid rgb(210 225 240 / 0.95); box-shadow: inset 0 0 0 1px rgb(120 150 180 / 0.35); }
@@ -295,27 +290,6 @@ main { overflow-x: clip; }
 .vp-turntable::before, .vp-turntable::after { content: none !important; }
 .vp-disc { left: 4% !important; top: 6% !important; width: 76% !important; z-index: 1; }
 .vp-arm { z-index: 2; }
-.vp-lid {
-  position: absolute; inset: 0; z-index: 5; display: block;
-  border: 1.5px solid rgb(255 255 255 / .82);
-  border-radius: 8px;
-  background: linear-gradient(145deg, rgb(255 255 255 / .18), rgb(190 215 235 / .09));
-  box-shadow: inset 0 0 0 1px rgb(80 105 130 / .16), 0 1px 5px rgb(0 0 0 / .12);
-  transform-origin: 50% 0%;
-  transform: perspective(760px) rotateX(0deg);
-  opacity: .9;
-  transition: transform 620ms cubic-bezier(.2,.75,.25,1), opacity 420ms ease;
-  pointer-events: none;
-}
-.vp-lid::before {
-  content: ""; position: absolute; left: 8%; right: 8%; top: -2px; height: 5px;
-  border-radius: 4px; background: linear-gradient(#858b92,#dfe3e7 45%,#8b9299);
-  box-shadow: 0 1px 2px rgb(0 0 0 / .2);
-}
-.vp.open .vp-lid {
-  transform: perspective(760px) rotateX(-68deg) translateY(-8%);
-  opacity: .78;
-}
 .vp-brand {
   position: absolute; left: 8%; bottom: 5%; z-index: 2;
   color: #454a50; font-size: clamp(5px,.55vw,8px); font-weight: 800; letter-spacing: .13em;
@@ -358,17 +332,6 @@ main { overflow-x: clip; }
   letter-spacing: .035em; font-weight: 900; text-transform: uppercase;
   white-space: normal;
 }
-.vp-elect {
-  position: absolute; top: 0; right: 0; z-index: 4;
-  width: 31%; height: 27%; box-sizing: border-box;
-  display: grid; place-items: start center;
-  padding-top: 4%; overflow: hidden;
-  background: #fff; color: #07509d;
-  font-size: 5.5cqw; line-height: 1; font-weight: 950;
-  font-style: normal; letter-spacing: .13em; text-transform: uppercase;
-  clip-path: polygon(0 0,100% 0,100% 100%);
-  box-shadow: none;
-}
 .vp-invite::before, .vp-invite::after {
   content: ""; position: absolute; top: 100%; width: 4px; height: 42px;
   background: linear-gradient(#aab0b8,#69717b); z-index: 1;
@@ -386,9 +349,6 @@ main { overflow-x: clip; }
   .vp { --size: 78px; right: 6px; bottom: calc(10px + var(--lift,0px) + env(safe-area-inset-bottom)); }
   .vp.open .vp-card { --size: 190px; padding: 9px; }
   .vp-invite { width: 154px; right: calc(100% + 9px); bottom: 24px; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .vp-lid { transition: none; }
 }
 
 
@@ -415,24 +375,6 @@ main { overflow-x: clip; }
   display: block;
   overflow: visible;
   transform-style: preserve-3d;
-}
-.vp-lid {
-  inset: 0;
-  transform-origin: 50% 0%;
-  transform: perspective(900px) rotateX(0deg);
-  z-index: 5;
-  border: 1px solid rgb(255 255 255 / .92);
-  background: linear-gradient(145deg,rgb(255 255 255 / .23),rgb(190 215 235 / .10));
-  box-shadow: inset 0 0 0 1px rgb(70 90 110 / .13), 0 2px 7px rgb(0 0 0 / .13);
-  backface-visibility: visible;
-}
-.vp-lid::before {
-  top: -3px; left: 5%; right: 5%; height: 6px;
-  background: linear-gradient(#737b84,#f5f7f9 45%,#9299a1);
-}
-.vp.open .vp-lid {
-  transform: perspective(900px) translateY(-92%) rotateX(-72deg);
-  opacity: .82;
 }
 .vp-disc { z-index: 1; }
 .vp-arm { z-index: 2; }
@@ -496,34 +438,6 @@ main { overflow-x: clip; }
   letter-spacing: .02em;
   white-space: normal;
 }
-.vp-elect {
-  position: absolute;
-  top: 0;
-  right: 0;
-  width: 34%;
-  height: 31%;
-  padding: 0;
-  display: block;
-  overflow: hidden;
-  clip-path: polygon(0 0,100% 0,100% 100%);
-  background: #fff;
-  color: #07509d;
-  box-shadow: none;
-}
-.vp-elect span {
-  position: absolute;
-  top: 23%;
-  left: 25%;
-  display: block;
-  margin: 0;
-  font-size: 5.4cqw;
-  line-height: 1;
-  font-weight: 950;
-  letter-spacing: .12em;
-  white-space: nowrap;
-  transform: rotate(45deg);
-  transform-origin: center;
-}
 @media (max-width: 900px) {
   .vp { --size: 92px; right: 7px; }
   .vp.open .vp-card { width: min(310px, calc(100vw - 20px)); padding: 12px; }
@@ -537,45 +451,36 @@ main { overflow-x: clip; }
   .vp-invite strong { font-size: 10.5cqw; }
   .vp-invite span { font-size: 8cqw; }
 }
-@media (prefers-reduced-motion: reduce) { .vp-lid { transition: none; } }
 
 
 /* Focused repair: hinged acrylic lid and reference-style ELECT corner. */
 .vp.open .vp-card { overflow: visible !important; max-height: calc(100svh - var(--header,0px) - var(--lift,0px) - 24px); }
 .vp-turntable { position:relative; overflow:visible !important; perspective:1000px; transform-style:preserve-3d; isolation:isolate; }
-.vp-lid {
-  position:absolute; inset:0; z-index:8 !important; display:block !important;
-  border:1.5px solid rgb(255 255 255 / .88); border-radius:8px;
-  background:linear-gradient(135deg,rgb(255 255 255 / .24),rgb(195 215 232 / .08) 55%,rgb(255 255 255 / .16));
-  box-shadow:inset 0 0 0 1px rgb(65 85 105 / .20),0 2px 8px rgb(0 0 0 / .16);
-  transform-origin:50% 0%; transform:translateZ(5px) rotateX(0deg);
-  opacity:.48; transition:transform 700ms cubic-bezier(.2,.75,.25,1),opacity 500ms ease;
-  pointer-events:none; backface-visibility:visible;
-}
-.vp-lid::before {
-  content:""; position:absolute; left:5%; right:5%; top:-3px; height:6px;
-  border-radius:4px; background:linear-gradient(#747b83,#f4f6f8 45%,#9299a1);
-  box-shadow:0 1px 3px rgb(0 0 0 / .25);
-}
-.vp.open .vp-lid { transform:translateY(-72%) translateZ(5px) rotateX(-76deg); opacity:.72; }
 .vp-disc { z-index:2 !important; }
 .vp-arm { z-index:3 !important; }
 
 /* Conventional white triangular ELECT corner, like the supplied lawn-sign photo. */
 .vp-invite { position:absolute; overflow:visible !important; }
-.vp-elect {
-  position:absolute !important; top:0 !important; right:0 !important;
-  width:34% !important; height:34% !important; box-sizing:border-box;
-  display:block !important; padding:0 !important; overflow:hidden !important;
-  background:#fff !important; color:#07509d !important;
-  clip-path:polygon(0 0,100% 0,100% 100%) !important;
-  transform:none !important; rotate:none !important; box-shadow:none !important; font-style:normal !important;
-}
-.vp-elect span {
-  position:absolute !important; top:31% !important; left:10% !important; width:125%;
-  margin:0 !important; display:block !important; color:#07509d !important;
-  font-size:clamp(8px,5.8cqw,14px) !important; line-height:1 !important;
-  font-weight:950 !important; letter-spacing:.12em !important; text-align:center;
-  white-space:nowrap !important; transform:rotate(45deg) !important; transform-origin:center !important;
-}
-@media (prefers-reduced-motion:reduce) { .vp-lid { transition:none !important; } }
+
+/* dust cover: hinged along the back edge of the deck, swings up toward the viewer and leans back */
+.vp-turntable { perspective: none !important; transform-style: flat !important; }
+.vp-lid { position: absolute; inset: 0; z-index: 8; display: block; pointer-events: none; box-sizing: border-box; border: 2px solid rgb(225 235 245 / 0.95); border-radius: 8px;
+  background: linear-gradient(115deg, transparent 30%, rgb(255 255 255 / 0.38) 42%, transparent 55%), rgb(185 208 228 / 0.2);
+  box-shadow: inset 0 0 0 1px rgb(70 95 120 / 0.35), inset 0 0 18px rgb(255 255 255 / 0.45), 0 3px 10px rgb(0 0 0 / 0.18);
+  transform-origin: 50% 0; transform: perspective(1400px) rotateX(0deg); transition: transform 600ms cubic-bezier(0.5, 0, 0.2, 1); }
+.vp-lid::before, .vp-lid::after { content: ""; position: absolute; top: -4px; width: 18%; height: 7px; border-radius: 3px; background: linear-gradient(#f4f6f8, #7d858e); }
+.vp-lid::before { left: 12%; }
+.vp-lid::after { right: 12%; }
+.vp.open .vp-lid { transform: perspective(1400px) rotateX(108deg); transition: transform 1100ms cubic-bezier(0.45, 0, 0.15, 1) 260ms; }
+@media (prefers-reduced-motion: reduce) { .vp-lid, .vp.open .vp-lid { transition: none; } }
+
+/* ELECT: a straight white strip across the top-left corner of the sign */
+.vp-invite { padding: 20% 8% 5%; overflow: visible; }
+.vp-invite .vp-elect { position: absolute; top: 0; left: 0; width: 44%; aspect-ratio: 1; overflow: hidden; margin: 0; font-style: normal; pointer-events: none; }
+.vp-invite .vp-elect span { position: absolute; left: -48%; top: 32%; width: 160%; margin: 0; padding: 2.4cqw 0; translate: 0 -50%; rotate: -45deg; background: #fff; color: #07509d; text-align: center; font-size: 6cqw; font-weight: 900; line-height: 1; letter-spacing: 0.16em; text-transform: uppercase; }
+.vp-invite small { padding-left: 17%; }
+.vp-lid { left: 3%; right: 3%; }
+.vp-lid, .vp.open .vp-lid { --lid-depth: 2200px; }
+.vp-lid { transform: perspective(var(--lid-depth)) rotateX(0deg); }
+.vp.open .vp-lid { transform: perspective(var(--lid-depth)) rotateX(108deg); }
+.vp-brand { left: auto; right: 8%; }
