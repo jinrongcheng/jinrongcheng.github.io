@@ -474,13 +474,13 @@ main { overflow-x: clip; }
 .vp.open .vp-lid { transform: perspective(1400px) rotateX(108deg); transition: transform 1100ms cubic-bezier(0.45, 0, 0.15, 1) 260ms; }
 @media (prefers-reduced-motion: reduce) { .vp-lid, .vp.open .vp-lid { transition: none; } }
 
-/* ELECT: a straight white strip across the top-left corner of the sign */
+/* ELECT: a straight white strip across the top-right corner of the sign */
 .vp-invite { padding: 20% 8% 5%; overflow: visible; }
-.vp-invite .vp-elect { position: absolute; top: 0; left: 0; width: 44%; aspect-ratio: 1; overflow: hidden; margin: 0; font-style: normal; pointer-events: none; }
-.vp-invite .vp-elect span { position: absolute; left: -48%; top: 32%; width: 160%; margin: 0; padding: 2.4cqw 0; translate: 0 -50%; rotate: -45deg; background: #fff; color: #07509d; text-align: center; font-size: 6cqw; font-weight: 900; line-height: 1; letter-spacing: 0.16em; text-transform: uppercase; }
-.vp-invite small { padding-left: 17%; }
+.vp-invite .vp-elect { position: absolute; top: 0; right: 0; left: auto; width: 44%; aspect-ratio: 1; overflow: hidden; margin: 0; font-style: normal; pointer-events: none; }
+.vp-invite .vp-elect span { position: absolute; left: -12%; top: 32%; width: 160%; margin: 0; padding: 2.4cqw 0; translate: 0 -50%; rotate: 45deg; background: #fff; color: #07509d; text-align: center; font-size: 6cqw; font-weight: 900; line-height: 1; letter-spacing: 0.16em; text-transform: uppercase; }
 .vp-lid { left: 3%; right: 3%; }
 .vp-lid, .vp.open .vp-lid { --lid-depth: 2200px; }
 .vp-lid { transform: perspective(var(--lid-depth)) rotateX(0deg); }
 .vp.open .vp-lid { transform: perspective(var(--lid-depth)) rotateX(108deg); }
 .vp-brand { left: auto; right: 8%; }
+.vp-invite { padding-top: 24%; }
