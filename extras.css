@@ -232,3 +232,23 @@ main { overflow-x: clip; }
 .vp-invite::before, .vp-invite::after { height: 56px; z-index: 2; }
 .vp-ground { z-index: -1; bottom: 0; }
 .vp { isolation: isolate; }
+
+/* responsive sign + miniature PL-7 with dust cover */
+.vp { --size: clamp(118px, 11vw, 156px); }
+.vp-invite { width: clamp(204px, 21vw, 264px); }
+.vp-invite strong { font-size: clamp(1.15rem, 1.9vw, 1.5rem); }
+.vp-invite span { font-size: clamp(0.9rem, 1.35vw, 1.08rem); }
+.vp-invite small { font-size: clamp(0.6rem, 0.9vw, 0.72rem); }
+.vp-elect { top: 20px; right: -18px; padding: 4px 34px; font-size: 0.68rem; }
+.vp-turntable { border-radius: 8px; background: linear-gradient(160deg, #e9ebee, #c6c9cf 55%, #aeb3bb);
+  box-shadow: inset 0 1px 0 #fff, inset 0 -7px 0 #26282c, 0 12px 26px rgb(11 31 58 / 0.3); overflow: visible; }
+.vp-turntable::before { content: ""; position: absolute; inset: -4% -2% auto; height: 46%; z-index: 3;
+  background: linear-gradient(160deg, rgb(255 255 255 / 0.42), rgb(180 205 230 / 0.18));
+  border: 1.5px solid rgb(255 255 255 / 0.75); border-radius: 6px 6px 2px 2px;
+  transform-origin: 50% 100%; transition: transform 520ms cubic-bezier(0.3, 0.9, 0.3, 1), opacity 300ms ease; pointer-events: none; }
+.vp:hover .vp-turntable::before, .vp.open .vp-turntable::before { transform: perspective(500px) rotateX(58deg) translateY(-34%); opacity: 0.55; }
+.vp-turntable::after { content: "PIONEER PL-7"; position: absolute; left: 9px; bottom: 10px; z-index: 2;
+  font-size: clamp(0.42rem, 0.7vw, 0.58rem); font-weight: 800; letter-spacing: 0.16em; color: #3c4046; }
+.vp-disc { left: 5%; top: 7%; width: 74%; }
+.vp-arm .vp-head { stroke: #18a957; }
+@media (max-width: 640px) { .vp { --size: 104px; } .vp-invite { width: 196px; } }
