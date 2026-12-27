@@ -1,5 +1,6 @@
 // Extras: snow, name letters, counters, photo stack, photo tilt, quick jump, confetti.
 (() => {
+  const signal = (window.JRC_page ||= new AbortController()).signal;
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
   const get = k => { try { return localStorage.getItem(k); } catch { return null; } };
@@ -53,8 +54,9 @@
       layers.forEach(l => { l.canvas.hidden = !on; });
     };
     hero.addEventListener('pointermove', e => { gust = (e.clientX / innerWidth - 0.5) * 36; }, { passive: true });
-    addEventListener('resize', size);
-    document.addEventListener('visibilitychange', sync);
+    addEventListener('resize', size, { signal });
+    document.addEventListener('visibilitychange', sync, { signal });
+    signal.addEventListener('abort', () => cancelAnimationFrame(frame));
     new IntersectionObserver(([e]) => { seen = e.isIntersecting; sync(); }).observe(hero);
     size();
     sync();
@@ -202,7 +204,7 @@
         e.preventDefault();
         if (!jump.open) open();
       }
-    });
+    }, { signal });
     const button = document.createElement('button');
     button.type = 'button';
     button.className = 'foot-button';
@@ -224,10 +226,7 @@
       bit.animate([{ transform: 'none', opacity: 1 }, { transform: `translate(${x}px,${y}px) rotate(${x}deg)`, opacity: 1, offset: 0.55 }, { transform: `translate(${x * 1.25}px,${y + 190}px) rotate(${x * 2}deg)`, opacity: 0 }], { duration: 1100, easing: 'cubic-bezier(0.23,1,0.32,1)' }).onfinish = () => bit.remove();
     }
   });
-})();
 
-(() => {
-  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   // A spotlight follows the pointer across the dark sections
   if (!still && matchMedia('(hover: hover) and (pointer: fine)').matches) {
     document.querySelectorAll('.wall, .contact-band, .footer').forEach(el => {

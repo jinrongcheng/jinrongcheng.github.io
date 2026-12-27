@@ -36,7 +36,7 @@
     all.textContent = open ? 'Close all roles' : 'Open all roles';
   });
   list.before(all);
-  addEventListener('beforeprint', () => jobs.forEach(j => set(j, true)));
+  addEventListener('beforeprint', () => jobs.forEach(j => set(j, true)), { signal: window.JRC_page?.signal });
 
   // At a glance: every role on one calendar, to show what overlapped.
   const glance = document.querySelector('[data-glance]');
@@ -73,12 +73,11 @@
 
   // The line fills as you read down it.
   const fill = () => {
-    if (!list.isConnected) return removeEventListener('scroll', fill);
     const r = list.getBoundingClientRect(), mark = innerHeight * 0.55;
     list.style.setProperty('--done', `${Math.max(0, Math.min(r.height, mark - r.top))}px`);
     jobs.forEach(j => j.classList.toggle('reached', j.getBoundingClientRect().top < mark));
   };
-  addEventListener('scroll', fill, { passive: true });
+  addEventListener('scroll', fill, { passive: true, signal: window.JRC_page?.signal });
   list.addEventListener('transitionend', fill);
   fill();
 })();

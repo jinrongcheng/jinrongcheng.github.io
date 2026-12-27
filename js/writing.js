@@ -23,7 +23,7 @@
       <div class="prose">${body}</div></div>
       ${related.length ? `<section class="wrap related"><h2>Related</h2>${related.map(card).join('')}</section>` : ''}`;
     const bar = page.querySelector('.read-progress'), text = page.querySelector('.prose');
-    const move = () => { if (!bar.isConnected) return removeEventListener('scroll', move); const r = text.getBoundingClientRect(); bar.value = Math.min(1, Math.max(0, (innerHeight - r.top) / r.height)); };
-    addEventListener('scroll', move, { passive: true }); move();
+    const move = () => { const r = text.getBoundingClientRect(); bar.value = Math.min(1, Math.max(0, (innerHeight - r.top) / r.height)); };
+    addEventListener('scroll', move, { passive: true, signal: window.JRC_page?.signal }); move();
   }
 })();

@@ -1,4 +1,6 @@
 (() => {
+  // Aborted by player.js before it swaps in another page.
+  const signal = (window.JRC_page ||= new AbortController()).signal;
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   // Mobile menu
@@ -13,10 +15,10 @@
     menu.addEventListener('click', () => set(!nav.classList.contains('open')));
     addEventListener('keydown', e => {
       if (e.key === 'Escape' && nav.classList.contains('open')) { set(false); menu.focus(); }
-    });
+    }, { signal });
     document.addEventListener('click', e => {
       if (!e.target.closest('.header')) set(false);
-    });
+    }, { signal });
   }
 
   document.querySelectorAll('[data-year]').forEach(el => { el.textContent = new Date().getFullYear(); });
@@ -98,7 +100,8 @@
     const format = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Toronto', hour: 'numeric', minute: '2-digit' });
     const tick = () => { clock.textContent = `It’s ${format.format(new Date())} in Toronto.`; };
     tick();
-    setInterval(tick, 30000);
+    const timer = setInterval(tick, 30000);
+    signal.addEventListener('abort', () => clearInterval(timer));
   }
 
   // Printable experience page, with every detail open
@@ -106,7 +109,7 @@
   if (print) {
     print.hidden = false;
     print.addEventListener('click', () => window.print());
-    addEventListener('beforeprint', () => document.querySelectorAll('details').forEach(d => { d.open = true; }));
+    addEventListener('beforeprint', () => document.querySelectorAll('details').forEach(d => { d.open = true; }), { signal });
   }
 
   // Transit route line
@@ -137,13 +140,13 @@
     };
     measure();
     scrolls.push(roll);
-    addEventListener('resize', () => { measure(); roll(); });
+    addEventListener('resize', () => { measure(); roll(); }, { signal });
   }
 
   if (scrolls.length) {
     let queued = false;
     const run = () => { queued = false; scrolls.forEach(fn => fn()); };
-    addEventListener('scroll', () => { if (!queued) { queued = true; requestAnimationFrame(run); } }, { passive: true });
+    addEventListener('scroll', () => { if (!queued) { queued = true; requestAnimationFrame(run); } }, { passive: true, signal });
     run();
   }
 
@@ -288,7 +291,7 @@
     try { localStorage.removeItem(KEY); } catch {}
     location.reload();
   });
-  if (!stored) {
+  if (!stored && !document.querySelector('.cookie-banner')) {
     const banner = document.createElement('div');
     banner.className = 'cookie-banner';
     banner.setAttribute('role', 'region');

@@ -130,15 +130,12 @@
     el.src = src; el.onload = done; el.onerror = done;
     document.body.append(el);
   });
-  const curtain = document.createElement('div');
-  curtain.className = 'page-curtain'; curtain.setAttribute('aria-hidden', 'true');
-  curtain.innerHTML = '<div class="curtain-inner"><small>Toronto, Ontario</small><p>Jin Rong<br>Cheng</p><span class="curtain-bars"><i></i><i></i><i></i></span></div>';
-  document.body.append(curtain);
   const swap = async (url, push) => {
-    curtain.classList.add('on'); setTimeout(() => curtain.classList.remove('on'), 3000);
-    await new Promise(r => setTimeout(r, 320));
     const html = await (await fetch(url)).text();
     const doc = new DOMParser().parseFromString(html, 'text/html');
+    window.JRC_page?.abort();
+    window.JRC_page = null;
+    document.querySelectorAll('.snow').forEach(c => c.remove());
     ['.header', 'main', '.footer'].forEach(sel => {
       const fresh = doc.querySelector(sel), old = document.querySelector(sel);
       if (fresh && old) old.replaceWith(fresh);
@@ -150,11 +147,8 @@
     const scripts = [...doc.querySelectorAll('script[src^="/"]')].map(el => el.getAttribute('src')).filter(src => !src.startsWith('/player.js'));
     for (const src of scripts) await rerun(src);
     clear();
-    curtain.classList.remove('on');
   };
   document.addEventListener('click', e => {
-    const link = e.target.closest('a[href]');
-    if (link && !link.target && new URL(link.href).origin === location.origin && new URL(link.href).pathname !== location.pathname) curtain.classList.add('on');
     if (!playing || e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     const a = e.target.closest('a[href]');
     if (!a || a.target || a.hasAttribute('download')) return;

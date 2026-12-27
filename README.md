@@ -15,5 +15,5 @@ Motion respects `prefers-reduced-motion`. Personal site, not a candidacy page: n
 ## Editing content
 - Published pieces (shown on Media): `content/writing.js`.
 - Career timeline: the `.job` entries in `experience/index.html`.
-- The four styles: `themes.css`; picker: `theme.js`.
+- Styles: `style.css`.
 - The header and footer are repeated in each page's HTML.
