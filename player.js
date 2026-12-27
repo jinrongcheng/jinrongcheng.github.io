@@ -1,49 +1,122 @@
-// Corner record player. The song plays through Spotify's official player, which only loads when asked for.
+// Corner vinyl player: "What Becomes Of The Brokenhearted", Jimmy Ruffin (Sings Top Ten).
+// Sound only ever comes from Spotify's official embed; the record moves only when Spotify reports playback.
 (() => {
-  const TRACK = 'spotify:track:0wBaPbJ2qsbGqgnGbqBDgP';
-  const PAGE = 'https://open.spotify.com/track/0wBaPbJ2qsbGqgnGbqBDgP';
+  const ID = '0wBaPbJ2qsbGqgnGbqBDgP';
+  const PAGE = `https://open.spotify.com/track/${ID}`;
   const COVER = 'https://i.scdn.co/image/ab67616d0000b27384d23874f5563d2771bed987';
-  const icon = d => `<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="${d}"/></svg>`;
+  const SONG = 'What Becomes Of The Brokenhearted by Jimmy Ruffin';
+  const icon = d => `<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="${d}"/></svg>`;
   const PLAY = icon('M8 5v14l11-7z'), PAUSE = icon('M7 5h4v14H7zm6 0h4v14h-4z');
 
-  const box = document.createElement('div');
-  box.className = 'record';
-  box.innerHTML = `<div class="record-card"><a href="${PAGE}" target="_blank" rel="noopener"><img alt="Album cover for What Becomes of the Brokenhearted by Jimmy Ruffin, open in Spotify" width="220" height="220"></a><div class="record-embed"><div></div></div></div><button type="button" aria-label="Play What Becomes of the Brokenhearted by Jimmy Ruffin">${PLAY}</button>`;
-  document.body.append(box);
-  const button = box.querySelector('button');
-  const img = box.querySelector('img');
-  const show = () => { if (!img.src) img.src = COVER; };
-  box.addEventListener('pointerenter', show);
-  box.addEventListener('focusin', show);
+  const root = document.createElement('section');
+  root.className = 'vp';
+  root.setAttribute('aria-label', 'Soundtrack player');
+  root.innerHTML = `
+    <p class="vp-invite" aria-hidden="true">Play soundtrack</p>
+    <div class="vp-card">
+      <button type="button" class="vp-turntable" aria-expanded="false" aria-label="Soundtrack: ${SONG}">
+        <span class="vp-disc"><span class="vp-label" style="background-image:url(${COVER})"></span></span>
+        <svg class="vp-arm" viewBox="0 0 100 100" aria-hidden="true"><g><path d="M88 12V55L85 64"/><path class="vp-head" d="M85.6 61.5L83.4 68"/></g><circle cx="88" cy="12" r="6"/></svg>
+      </button>
+      <div class="vp-more"><div>
+        <p class="vp-prompt">Listen while you explore</p>
+        <button type="button" class="vp-play" aria-label="Play ${SONG}">${PLAY}</button>
+        <p class="vp-note" role="status"></p>
+        <div class="vp-embed"><div></div></div>
+      </div></div>
+    </div>`;
+  document.body.append(root);
 
-  let controller, loading = false;
+  const turntable = root.querySelector('.vp-turntable');
+  const play = root.querySelector('.vp-play');
+  const note = root.querySelector('.vp-note');
+  const hover = matchMedia('(hover: hover) and (pointer: fine)');
+  let controller, loading = false, wanted = false, playing = false, leaving, waiting;
+
+  const say = html => { note.innerHTML = html; };
+  const reflect = on => {
+    playing = on;
+    root.classList.toggle('playing', on);
+    play.innerHTML = on ? PAUSE : PLAY;
+    play.setAttribute('aria-label', `${on ? 'Pause' : 'Play'} ${SONG}`);
+    if (on) { clearTimeout(waiting); say(''); }
+  };
+  const fail = () => {
+    loading = false;
+    say(`Spotify didn’t load. <a href="${PAGE}" target="_blank" rel="noopener">Open the song</a>`);
+  };
+  const start = () => {
+    controller.togglePlay();
+    clearTimeout(waiting);
+    // some browsers only let the visitor start an embedded player from inside it
+    if (!playing) waiting = setTimeout(() => { if (!playing) say('Press play in the Spotify bar below.'); }, 2500);
+  };
   const load = () => {
-    if (loading) return;
+    if (loading || controller) return;
     loading = true;
     window.onSpotifyIframeApiReady = api => {
-      api.createController(box.querySelector('.record-embed > div'), { uri: TRACK, width: '100%', height: 80 }, c => {
+      api.createController(root.querySelector('.vp-embed > div'), { uri: `spotify:track:${ID}`, width: '100%', height: 80 }, c => {
         controller = c;
-        c.addListener('ready', () => c.play());
-        c.addListener('playback_update', e => {
-          const playing = !e.data.isPaused;
-          box.classList.toggle('playing', playing);
-          button.innerHTML = playing ? PAUSE : PLAY;
-          button.setAttribute('aria-label', `${playing ? 'Pause' : 'Play'} What Becomes of the Brokenhearted by Jimmy Ruffin`);
-        });
+        c.addListener('ready', () => { if (wanted) { wanted = false; start(); } });
+        c.addListener('playback_update', e => reflect(!e.data.isPaused && !e.data.isBuffering));
       });
     };
     const script = document.createElement('script');
     script.src = 'https://open.spotify.com/embed/iframe-api/v1';
     script.async = true;
+    script.onerror = () => { script.remove(); fail(); };
     document.body.append(script);
   };
-  button.addEventListener('click', () => {
-    show();
-    box.classList.add('open');
-    if (controller) controller.togglePlay();
-    else load();
+
+  const open = () => {
+    clearTimeout(leaving);
+    if (root.classList.contains('open')) return;
+    root.classList.add('open', 'met');
+    turntable.setAttribute('aria-expanded', 'true');
+    load();
+  };
+  const close = () => {
+    clearTimeout(leaving);
+    root.classList.remove('open');
+    turntable.setAttribute('aria-expanded', 'false');
+  };
+  const toggle = () => {
+    open();
+    if (controller) start();
+    else { wanted = true; load(); }
+  };
+
+  root.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') open(); });
+  root.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') leaving = setTimeout(close, 350); });
+  root.addEventListener('focusin', e => { if (e.target.matches(':focus-visible')) open(); });
+  root.addEventListener('focusout', e => { if (e.relatedTarget && !root.contains(e.relatedTarget)) close(); });
+  turntable.addEventListener('click', () => {
+    // first tap or Enter opens the player; once open, the record itself plays and pauses
+    if (root.classList.contains('open')) toggle(); else open();
   });
-  const close = () => { if (!box.classList.contains('playing')) box.classList.remove('open'); };
-  document.addEventListener('pointerdown', e => { if (!box.contains(e.target)) close(); });
-  addEventListener('keydown', e => { if (e.key === 'Escape') { close(); button.blur(); } });
+  play.addEventListener('click', toggle);
+  document.addEventListener('pointerdown', e => { if (!root.contains(e.target)) close(); });
+  addEventListener('keydown', e => {
+    if (e.key !== 'Escape' || !root.classList.contains('open')) return;
+    if (root.contains(document.activeElement)) turntable.focus();
+    close();
+  });
+
+  // the invitation leaves once the visitor starts scrolling, and an open player tucks itself away
+  let last = scrollY;
+  addEventListener('scroll', () => {
+    if (scrollY > 40) root.classList.add('met');
+    if (Math.abs(scrollY - last) > 60) { last = scrollY; if (!root.matches(':hover')) close(); }
+  }, { passive: true });
+  if (scrollY > 40) root.classList.add('met');
+
+  // sit above the cookie banner while it is showing
+  const clear = () => {
+    const banner = document.querySelector('.cookie-banner');
+    root.style.setProperty('--lift', banner ? `${banner.offsetHeight + 16}px` : '0px');
+  };
+  clear();
+  addEventListener('resize', clear);
+  document.addEventListener('click', () => setTimeout(clear, 0));
+  if (!hover.matches) root.classList.add('touch');
 })();
