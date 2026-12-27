@@ -538,3 +538,44 @@ main { overflow-x: clip; }
   .vp-invite span { font-size: 8cqw; }
 }
 @media (prefers-reduced-motion: reduce) { .vp-lid { transition: none; } }
+
+
+/* Focused repair: hinged acrylic lid and reference-style ELECT corner. */
+.vp.open .vp-card { overflow: visible !important; max-height: calc(100svh - var(--header,0px) - var(--lift,0px) - 24px); }
+.vp-turntable { position:relative; overflow:visible !important; perspective:1000px; transform-style:preserve-3d; isolation:isolate; }
+.vp-lid {
+  position:absolute; inset:0; z-index:8 !important; display:block !important;
+  border:1.5px solid rgb(255 255 255 / .88); border-radius:8px;
+  background:linear-gradient(135deg,rgb(255 255 255 / .24),rgb(195 215 232 / .08) 55%,rgb(255 255 255 / .16));
+  box-shadow:inset 0 0 0 1px rgb(65 85 105 / .20),0 2px 8px rgb(0 0 0 / .16);
+  transform-origin:50% 0%; transform:translateZ(5px) rotateX(0deg);
+  opacity:.48; transition:transform 700ms cubic-bezier(.2,.75,.25,1),opacity 500ms ease;
+  pointer-events:none; backface-visibility:visible;
+}
+.vp-lid::before {
+  content:""; position:absolute; left:5%; right:5%; top:-3px; height:6px;
+  border-radius:4px; background:linear-gradient(#747b83,#f4f6f8 45%,#9299a1);
+  box-shadow:0 1px 3px rgb(0 0 0 / .25);
+}
+.vp.open .vp-lid { transform:translateY(-72%) translateZ(5px) rotateX(-76deg); opacity:.72; }
+.vp-disc { z-index:2 !important; }
+.vp-arm { z-index:3 !important; }
+
+/* Conventional white triangular ELECT corner, like the supplied lawn-sign photo. */
+.vp-invite { position:absolute; overflow:visible !important; }
+.vp-elect {
+  position:absolute !important; top:0 !important; right:0 !important;
+  width:34% !important; height:34% !important; box-sizing:border-box;
+  display:block !important; padding:0 !important; overflow:hidden !important;
+  background:#fff !important; color:#07509d !important;
+  clip-path:polygon(0 0,100% 0,100% 100%) !important;
+  transform:none !important; rotate:none !important; box-shadow:none !important; font-style:normal !important;
+}
+.vp-elect span {
+  position:absolute !important; top:31% !important; left:10% !important; width:125%;
+  margin:0 !important; display:block !important; color:#07509d !important;
+  font-size:clamp(8px,5.8cqw,14px) !important; line-height:1 !important;
+  font-weight:950 !important; letter-spacing:.12em !important; text-align:center;
+  white-space:nowrap !important; transform:rotate(45deg) !important; transform-origin:center !important;
+}
+@media (prefers-reduced-motion:reduce) { .vp-lid { transition:none !important; } }
