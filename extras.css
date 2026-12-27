@@ -108,3 +108,5 @@ main { overflow-x: clip; }
 .ribbon { rotate: none; scale: 1; margin-block: 0; }
 @media (max-width: 480px) { .lower b { font-size: 1.15rem; } .lower p, .lower a { padding-inline: 14px; } }
 @media (min-width: 1101px) and (max-width: 1500px) { .lower-roles { font-size: 0.9rem; flex-wrap: nowrap; } }
+/* the name stays behind the buildings; the see-through cut-out keeps every letter readable */
+.stage .front { opacity: 0.36; }

@@ -439,15 +439,12 @@ details[open] > :not(summary) { animation: unfold 240ms var(--out); }
 }
 
 /* ---------- hero fits one screen: the photo fills it edge to edge ----------
-   anchored to the bottom, so only sky is trimmed; on wide screens the name sits in front */
+   anchored to the bottom, so only sky is trimmed; the buildings sit half see-through over the name */
 .hero { height: calc(100svh - var(--header)); min-height: 300px; max-height: none; background: #fafbfe; }
 .stage picture { display: block; }
 .stage img { top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 100%; }
 .hero h1 { top: 2%; font-size: min(15vw, 21svh); }
 
-@media (min-aspect-ratio: 8/5) {
-  .stage .front { display: none; }
-}
 @media (min-aspect-ratio: 2/1) {
   .hero h1 { font-size: min(11vw, 17svh); }
 }
