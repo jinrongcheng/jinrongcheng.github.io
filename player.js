@@ -12,7 +12,7 @@
   root.className = 'vp';
   root.setAttribute('aria-label', 'Soundtrack player');
   root.innerHTML = `
-    <span class="vp-ground" aria-hidden="true"></span><p class="vp-invite" aria-hidden="true"><small>Toronto</small><em class="vp-elect">Elect</em><strong>Jin Rong Cheng</strong><span>Play the soundtrack &#8594;</span></p>
+    <span class="vp-ground" aria-hidden="true"></span><p class="vp-invite" aria-hidden="true"><small>Toronto</small><em class="vp-elect">Elect</em><strong>Jin Rong Cheng</strong><span>For Toronto</span></p>
     <div class="vp-card">
       <button type="button" class="vp-turntable" aria-expanded="false" aria-label="Soundtrack: ${SONG}">
         <span class="vp-disc"><span class="vp-label" style="background-image:url(${COVER})"></span></span>
