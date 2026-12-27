@@ -68,14 +68,17 @@ main { overflow-x: clip; }
 @media (prefers-reduced-motion: no-preference) {
     @keyframes draw { from { scale: 0 1; } }
 }
-/* the name sits behind solid buildings, but they can only reach its lower half, so it always reads */
-.hero { --fs: min(15vw, 21svh); }
-.hero h1 { font-size: var(--fs); }
-@media (min-aspect-ratio: 2/1) { .hero { --fs: min(11vw, 17svh); } }
-@media (min-aspect-ratio: 8/5) and (max-height: 500px) { .hero { --fs: 15svh; } }
-@media (min-aspect-ratio: 1/1) { .stage .front { clip-path: inset(calc(2% + var(--fs) * var(--reach, 0.58)) 0 0 0); } }
-@media (max-aspect-ratio: 1/1) {
-  .hero h1 { font-size: min(28vw, 14svh); }
+/* wide screens: the name stacks in the open sky on the left and sinks just behind the low skyline.
+   The size follows the photo, so the buildings only ever reach the bottom of it. */
+@media (min-aspect-ratio: 1/1) {
+  .hero h1 {
+    top: 3%; left: var(--gutter); right: auto; text-align: left; white-space: normal; line-height: 0.86;
+    font-size: max(min(96px, 13svh), calc((100svh - var(--header) - max(100svh - var(--header), 66.4vw) * 0.43) / 2.7));
+  }
+  .hero h1 span { display: block; }
 }
-@media (max-aspect-ratio: 1/1) and (min-width: 600px) { .hero h1 { font-size: min(28vw, 11svh); } }
-@media (min-aspect-ratio: 2/1), (min-aspect-ratio: 8/5) and (max-height: 700px) { .hero { --reach: 0.68; } }
+@media (min-aspect-ratio: 8/5) and (max-height: 500px) {
+  .hero h1 { font-size: 11svh; white-space: nowrap; }
+  .hero h1 span { display: inline-block; }
+}
+@media (min-aspect-ratio: 1/1) and (max-aspect-ratio: 4/3) { .hero h1 { font-size: 16.5svh; } }
