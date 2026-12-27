@@ -88,7 +88,7 @@ main { overflow-x: clip; }
 .hero h1 span:nth-of-type(3) { display: block; }
 
 /* lift the name a touch so less of "Cheng" is hidden */
-@media (min-aspect-ratio: 1/1) { .hero h1 { margin-top: -0.16em; font-size: min(14vw, 19.5svh); } }
+@media (min-aspect-ratio: 1/1) { .hero h1 { margin-top: -0.11em; font-size: min(14.5vw, 20svh); } }
 
 /* corner record player: a turntable, collapsed to the record until hovered */
 .vp { --size: 96px; position: fixed; right: 8px; bottom: calc(16px + var(--lift, 0px) + env(safe-area-inset-bottom)); z-index: 18; }
@@ -120,11 +120,26 @@ main { overflow-x: clip; }
 .vp.open .vp-card { overflow: hidden auto; overscroll-behavior: contain; --size: 260px; padding: 14px; border-radius: 14px; background: var(--white); box-shadow: 0 22px 60px rgb(11 31 58 / 0.28), 0 0 0 1px var(--line); }
 .vp.open .vp-more { grid-template-rows: 1fr; visibility: visible; opacity: 1; transition-delay: 0s, 120ms, 0s; }
 /* campaign lawn sign pointing at the record; gone once the music has played */
-.vp-invite { position: absolute; right: calc(100% + 16px); bottom: 34px; margin: 0; padding: 10px 14px 12px; white-space: nowrap; text-align: center; font-size: 0.8rem; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; line-height: 1.35; color: var(--navy); background: var(--white); border: 3px solid var(--navy); border-radius: 4px; box-shadow: 0 10px 24px rgb(11 31 58 / 0.25), inset 0 -6px 0 var(--red); rotate: -2deg; pointer-events: none; transition: opacity 500ms ease, translate 500ms var(--out), visibility 0s; }
+/* Ontario PC style lawn sign: blue board, white name, seasonal ground */
+.vp-invite { position: absolute; right: calc(100% + 18px); bottom: 40px; margin: 0; padding: 12px 18px 14px; white-space: nowrap; text-align: left; color: #fff; background: linear-gradient(160deg, #0a4ea3, #063a7d); border: 2px solid #fff; border-radius: 3px; box-shadow: 0 0 0 2px #063a7d, 0 12px 26px rgb(11 31 58 / 0.35); rotate: -2deg; pointer-events: none; transition: opacity 500ms ease, translate 500ms var(--out), visibility 0s; }
+.vp-invite small { display: block; font-size: 0.55rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; opacity: 0.85; }
+.vp-invite strong { display: block; font-size: 1.35rem; font-weight: 800; line-height: 1.05; letter-spacing: 0.01em; }
+.vp-invite span { display: block; margin-top: 3px; font-size: 0.72rem; font-weight: 800; letter-spacing: 0.18em; text-transform: uppercase; }
+.vp-ground { position: absolute; right: calc(100% - 6px); bottom: 2px; width: 190px; height: 26px; border-radius: 50%; pointer-events: none; transition: opacity 500ms ease, visibility 0s; }
+.vp.season-winter .vp-ground { background: radial-gradient(ellipse at 50% 30%, #fff 55%, #dbe7f5); box-shadow: 0 4px 10px rgb(11 31 58 / 0.18); }
+.vp.season-spring .vp-ground { background: radial-gradient(ellipse at 50% 30%, #7ec850 55%, #4c9433); }
+.vp.season-summer .vp-ground { background: radial-gradient(ellipse at 50% 30%, #f2d492 55%, #dcb56a); }
+.vp.season-fall .vp-ground { background: radial-gradient(ellipse at 50% 30%, #e08a3c 55%, #b45a24); }
+.vp.heard .vp-ground { opacity: 0; visibility: hidden; transition-delay: 0s, 500ms; }
+/* page-change loading curtain */
+.page-curtain { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; background: #0b1f3a; color: #fff; opacity: 0; visibility: hidden; transition: opacity 280ms ease, visibility 0s 280ms; pointer-events: none; }
+.page-curtain.on { opacity: 1; visibility: visible; transition-delay: 0s; }
+.page-curtain p { margin: 0; font-size: clamp(1.6rem, 6vw, 3.4rem); font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; text-align: center; }
+.page-curtain p::after { content: ""; display: block; width: 64px; height: 5px; margin: 14px auto 0; background: var(--red); animation: curtain-bar 700ms ease-in-out infinite alternate; }
+@keyframes curtain-bar { from { transform: scaleX(0.4); } to { transform: scaleX(1.4); } }
 .vp-invite::before, .vp-invite::after { content: ""; position: absolute; top: 100%; width: 5px; height: 30px; background: linear-gradient(#9aa1ab, #6e757f); }
 .vp-invite::before { left: 18%; } .vp-invite::after { right: 18%; }
 .vp.heard .vp-invite { opacity: 0; translate: 10px 0; visibility: hidden; transition-delay: 0s, 0s, 500ms; }
-.vp.met .vp-invite { opacity: 0; translate: 10px 0; visibility: hidden; transition-delay: 0s, 0s, 500ms; }
 .footer { padding-bottom: 96px; }
 @media (max-height: 560px) { .vp.open .vp-card { --size: 236px; padding: 10px; } .vp.open .vp-turntable { width: 120px; margin-inline: auto; } .vp.open .vp-embed { width: 216px; } .vp.open .vp-prompt { margin-block: 0 6px; } }
 @media (max-width: 480px) { .vp { --size: 80px; right: 6px; } }

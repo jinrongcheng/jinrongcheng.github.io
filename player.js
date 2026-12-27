@@ -12,7 +12,7 @@
   root.className = 'vp';
   root.setAttribute('aria-label', 'Soundtrack player');
   root.innerHTML = `
-    <p class="vp-invite" aria-hidden="true">Jin Rong Cheng<br>Play the soundtrack</p>
+    <span class="vp-ground" aria-hidden="true"></span><p class="vp-invite" aria-hidden="true"><small>Toronto</small><strong>Jin Rong<br>CHENG</strong><span>Play the soundtrack</span></p>
     <div class="vp-card">
       <button type="button" class="vp-turntable" aria-expanded="false" aria-label="Soundtrack: ${SONG}">
         <span class="vp-disc"><span class="vp-label" style="background-image:url(${COVER})"></span></span>
@@ -25,6 +25,8 @@
         <div class="vp-embed"><div></div></div>
       </div></div>
     </div>`;
+  const month = Number(new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Toronto', month: 'numeric' }).format(new Date()));
+  root.classList.add('season-' + (month === 12 || month <= 2 ? 'winter' : month <= 5 ? 'spring' : month <= 8 ? 'summer' : 'fall'));
   document.body.append(root);
 
   const turntable = root.querySelector('.vp-turntable');
@@ -128,7 +130,13 @@
     el.src = src; el.onload = done; el.onerror = done;
     document.body.append(el);
   });
+  const curtain = document.createElement('div');
+  curtain.className = 'page-curtain'; curtain.setAttribute('aria-hidden', 'true');
+  curtain.innerHTML = '<p>Jin Rong Cheng</p>';
+  document.body.append(curtain);
   const swap = async (url, push) => {
+    curtain.classList.add('on');
+    await new Promise(r => setTimeout(r, 320));
     const html = await (await fetch(url)).text();
     const doc = new DOMParser().parseFromString(html, 'text/html');
     ['.header', 'main', '.footer'].forEach(sel => {
@@ -143,8 +151,11 @@
     await rerun('/extras.js?v=53');
     if (doc.querySelector('[data-instagram]')) await rerun('/social.js?v=53');
     clear();
+    curtain.classList.remove('on');
   };
   document.addEventListener('click', e => {
+    const link = e.target.closest('a[href]');
+    if (link && !link.target && new URL(link.href).origin === location.origin && new URL(link.href).pathname !== location.pathname) curtain.classList.add('on');
     if (!playing || e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     const a = e.target.closest('a[href]');
     if (!a || a.target || a.hasAttribute('download')) return;
