@@ -149,6 +149,8 @@
     scrollTo(0, 0);
     await rerun('/script.js?v=53');
     await rerun('/extras.js?v=69');
+    await rerun('/themes.js?v=1');
+    await rerun('/explore.js?v=1');
     if (doc.querySelector('[data-instagram]')) await rerun('/social.js?v=69');
     clear();
     curtain.classList.remove('on');
@@ -161,7 +163,7 @@
     if (!a || a.target || a.hasAttribute('download')) return;
     const url = new URL(a.href);
     if (url.origin !== location.origin || url.pathname === location.pathname) return;
-    if (!/^\/([a-z-]+\/?)?$/.test(url.pathname)) return;
+    if (!/^\/(?:[a-z0-9-]+\/)*[a-z0-9-]*\/?$/.test(url.pathname)) return;
     e.preventDefault();
     swap(url.pathname, true).catch(() => { location.href = url.pathname; });
   });
