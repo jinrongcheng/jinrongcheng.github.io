@@ -127,6 +127,12 @@ main { overflow-x: clip; }
 @media (prefers-reduced-motion: reduce) { .vp-disc { animation: none; } .vp-card, .vp-more, .vp-arm g, .vp-invite, .vp-play { transition: none; } }
 @media print { .vp { display: none; } }
 
+/* Pioneer PL-7 plinth, shown when the player opens */
+.vp.open .vp-turntable { border-radius: 10px; background: linear-gradient(160deg, #e8eaed, #c9ccd1 55%, #b7bbc2); box-shadow: inset 0 1px 0 #fff, inset 0 -6px 0 #26282c, 0 10px 24px rgb(11 31 58 / 0.25); }
+.vp.open .vp-turntable::before { content: "PIONEER  PL-7"; position: absolute; left: 12px; bottom: 14px; font-size: 0.58rem; font-weight: 800; letter-spacing: 0.18em; color: #3c4046; }
+.vp.open .vp-turntable::after { content: ""; position: absolute; right: 14px; bottom: 12px; width: 26px; height: 10px; border-radius: 3px; background: linear-gradient(90deg, #26282c 0 10px, transparent 10px 14px, #26282c 14px); box-shadow: 0 -16px 0 -3px #8a8f98; }
+.vp.open .vp-disc { left: 4%; top: 6%; width: 76%; }
+
 /* social page */
 .profiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 24px; }
 .profile { display: block; padding: 28px; background: var(--navy); color: var(--white); text-decoration: none; transition: background-color 200ms ease; }
