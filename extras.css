@@ -252,3 +252,16 @@ main { overflow-x: clip; }
 .vp-disc { left: 5%; top: 7%; width: 74%; }
 .vp-arm .vp-head { stroke: #18a957; }
 @media (max-width: 640px) { .vp { --size: 104px; } .vp-invite { width: 196px; } }
+
+/* cover, ribbon and arrow fixes */
+.vp-invite { right: calc(100% + 30px); width: clamp(220px, 23vw, 290px); }
+.vp-invite span { font-size: clamp(1rem, 1.6vw, 1.28rem); }
+.vp-elect { right: -10px; top: 18px; }
+.vp-turntable::before { inset: 0; height: auto; border-radius: 8px; }
+.vp:hover .vp-turntable::before { transform: perspective(600px) rotateX(64deg) translateY(-46%); opacity: 0.4; }
+.vp.open .vp-turntable::before { transform: perspective(600px) rotateX(78deg) translateY(-72%); opacity: 0.22; }
+@media (max-width: 640px) {
+  .vp-invite { width: 188px; right: calc(100% + 14px); }
+  .vp-invite strong { font-size: 0.98rem; }
+  .vp-invite span { font-size: 0.88rem; }
+}
