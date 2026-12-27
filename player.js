@@ -119,4 +119,39 @@
   addEventListener('resize', clear);
   document.addEventListener('click', () => setTimeout(clear, 0));
   if (!hover.matches) root.classList.add('touch');
+
+  // Keep the record playing across pages: while it plays, internal links swap
+  // the page content in place instead of loading a new page (which would stop Spotify).
+  const rerun = src => new Promise(done => {
+    const el = document.createElement('script');
+    el.src = src; el.onload = done; el.onerror = done;
+    document.body.append(el);
+  });
+  const swap = async (url, push) => {
+    const html = await (await fetch(url)).text();
+    const doc = new DOMParser().parseFromString(html, 'text/html');
+    ['.header', 'main', '.footer'].forEach(sel => {
+      const fresh = doc.querySelector(sel), old = document.querySelector(sel);
+      if (fresh && old) old.replaceWith(fresh);
+    });
+    document.querySelectorAll('dialog.jump').forEach(d => d.remove());
+    document.title = doc.title;
+    if (push) history.pushState(null, '', url);
+    scrollTo(0, 0);
+    await rerun('/script.js?v=53');
+    await rerun('/extras.js?v=53');
+    if (doc.querySelector('[data-instagram]')) await rerun('/social.js?v=53');
+    clear();
+  };
+  document.addEventListener('click', e => {
+    if (!playing || e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    const a = e.target.closest('a[href]');
+    if (!a || a.target || a.hasAttribute('download')) return;
+    const url = new URL(a.href);
+    if (url.origin !== location.origin || url.pathname === location.pathname) return;
+    if (!/^\/([a-z-]+\/?)?$/.test(url.pathname)) return;
+    e.preventDefault();
+    swap(url.pathname, true).catch(() => { location.href = url.pathname; });
+  });
+  addEventListener('popstate', () => { if (playing) swap(location.pathname, false).catch(() => location.reload()); });
 })();
