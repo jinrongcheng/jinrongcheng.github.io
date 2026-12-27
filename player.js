@@ -12,7 +12,7 @@
   root.className = 'vp';
   root.setAttribute('aria-label', 'Soundtrack player');
   root.innerHTML = `
-    <p class="vp-invite" aria-hidden="true">Play soundtrack</p>
+    <p class="vp-invite" aria-hidden="true">Jin Rong Cheng<br>Play the soundtrack</p>
     <div class="vp-card">
       <button type="button" class="vp-turntable" aria-expanded="false" aria-label="Soundtrack: ${SONG}">
         <span class="vp-disc"><span class="vp-label" style="background-image:url(${COVER})"></span></span>
@@ -37,6 +37,7 @@
   const reflect = on => {
     playing = on;
     root.classList.toggle('playing', on);
+    if (on) root.classList.add('heard');
     play.innerHTML = on ? PAUSE : PLAY;
     play.setAttribute('aria-label', `${on ? 'Pause' : 'Play'} ${SONG}`);
     if (on) { clearTimeout(waiting); say(''); }
