@@ -74,6 +74,7 @@ section[id], h2[id], h3[id] { scroll-margin-top: calc(var(--header) + 24px); }
 .nav a { position: relative; display: block; padding: 10px 14px; text-decoration: none; font-weight: 550; font-size: 0.95rem; }
 .nav a::after { content: ""; position: absolute; inset: auto 14px 3px; height: 3px; background: var(--red); transform: scaleX(0); transform-origin: left; transition: transform 180ms var(--out); }
 .nav a:focus-visible::after { transform: scaleX(1); }
+.nav a[aria-current="true"]::after { transform: scaleX(1); }
 .nav a[aria-current="page"]::after { transform: scaleX(1); view-transition-name: nav-mark; }
 .menu-button { display: none; min-height: 44px; padding: 0 16px; background: none; border: 2px solid var(--navy); border-radius: 4px; font-weight: 700; transition: transform 140ms var(--out); }
 .menu-button:active { transform: scale(0.97); }
@@ -347,7 +348,7 @@ details[open] > :not(summary) { animation: unfold 240ms var(--out); }
   .policy-points { grid-template-columns: 1fr; }
 }
 
-@media (max-width: 860px) {
+@media (max-width: 1000px) {
   .js .menu-button { display: block; }
   .js .nav {
     position: absolute; left: 0; right: 0; top: 100%;
@@ -360,6 +361,9 @@ details[open] > :not(summary) { animation: unfold 240ms var(--out); }
   .js .nav ul { flex-direction: column; }
   .js .nav a { font-size: 1.25rem; padding: 12px 0; }
   .js .nav a::after { inset: auto auto 4px 0; width: 40px; }
+}
+
+@media (max-width: 860px) {
   html:not(.js) .header { height: auto; position: static; }
   html:not(.js) .header .wrap { flex-wrap: wrap; padding-block: 12px; }
   html:not(.js) .nav ul { flex-wrap: wrap; }
@@ -374,7 +378,7 @@ details[open] > :not(summary) { animation: unfold 240ms var(--out); }
   .footer .wrap { grid-template-columns: 1fr; }
 }
 
-@media (max-width: 860px) and (prefers-reduced-motion: no-preference) {
+@media (max-width: 1000px) and (prefers-reduced-motion: no-preference) {
   .js .nav li { opacity: 0; transform: translateX(-12px); transition: opacity 200ms var(--out), transform 200ms var(--out); }
   .js .nav.open li { opacity: 1; transform: none; }
   .js .nav.open li:nth-child(2) { transition-delay: 45ms; }

@@ -11,3 +11,9 @@ The header and footer are repeated in each page, so change them everywhere at on
 
 Design: navy `#0b1f3a`, red `#c8102e`, sky `#eef1f4`. Archivo, condensed for headlines.
 Motion respects `prefers-reduced-motion`. Personal site, not a candidacy page: no vote or donate language.
+
+## Editing content
+- Published pieces (shown on Media): `content/writing.js`.
+- Career timeline: the `.job` entries in `experience/index.html`.
+- The four styles: `themes.css`; picker: `theme.js`.
+- The header and footer are repeated in each page's HTML.

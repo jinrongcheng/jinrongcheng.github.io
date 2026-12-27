@@ -147,9 +147,8 @@
     document.title = doc.title;
     if (push) history.pushState(null, '', url);
     scrollTo(0, 0);
-    await rerun('/script.js?v=53');
-    await rerun('/extras.js?v=69');
-    if (doc.querySelector('[data-instagram]')) await rerun('/social.js?v=69');
+    const scripts = [...doc.querySelectorAll('script[src^="/"]')].map(el => el.getAttribute('src')).filter(src => !src.startsWith('/player.js'));
+    for (const src of scripts) await rerun(src);
     clear();
     curtain.classList.remove('on');
   };
@@ -163,7 +162,7 @@
     if (url.origin !== location.origin || url.pathname === location.pathname) return;
     if (!/^\/([a-z-]+\/?)?$/.test(url.pathname)) return;
     e.preventDefault();
-    swap(url.pathname, true).catch(() => { location.href = url.pathname; });
+    swap(url.pathname + url.search, true).catch(() => { location.href = url.href; });
   });
-  addEventListener('popstate', () => { if (playing) swap(location.pathname, false).catch(() => location.reload()); });
+  addEventListener('popstate', () => { if (playing) swap(location.pathname + location.search, false).catch(() => location.reload()); });
 })();
