@@ -87,22 +87,28 @@ main { overflow-x: clip; }
 .hero h1 span:nth-of-type(-n+2) { display: inline-block; }
 .hero h1 span:nth-of-type(3) { display: block; }
 
-/* music toggle in the header */
-.music { display: inline-flex; align-items: center; gap: 8px; margin-left: auto; background: none; border: 0; padding: 8px 4px; font-weight: 700; font-size: 0.95rem; }
-.header .wrap .music + .menu-button { margin-left: 12px; }
-@media (min-width: 861px) { .header .wrap .music { order: 1; margin-left: 0; } .header .wrap .nav { margin-left: auto; } }
-.music-bars { display: inline-flex; align-items: flex-end; gap: 2px; height: 14px; }
-.music-bars i { width: 3px; height: 4px; background: currentColor; }
-.music[aria-pressed="true"] { color: var(--red); }
-.music[aria-pressed="true"] i { height: 14px; }
-@media (prefers-reduced-motion: no-preference) {
-  .music[aria-pressed="true"] i { animation: eq 900ms ease-in-out infinite alternate; transform-origin: bottom; }
-  .music[aria-pressed="true"] i:nth-child(2) { animation-delay: -600ms; }
-  .music[aria-pressed="true"] i:nth-child(3) { animation-delay: -300ms; }
-  @keyframes eq { from { scale: 1 0.25; } }
-}
-@media print { .music { display: none; } }
-
 /* lift the name a touch so less of "Cheng" is hidden */
 @media (min-aspect-ratio: 1/1) { .hero h1 { margin-top: -0.075em; } }
-@media (max-width: 380px) { .music span:last-child { display: none; } }
+
+/* corner record player */
+.record { position: fixed; left: 16px; bottom: calc(16px + env(safe-area-inset-bottom)); z-index: 40; }
+.record button { display: grid; place-items: center; width: 56px; height: 56px; padding: 0; border-radius: 50%; border: 3px solid var(--white); background: var(--navy); color: var(--white); box-shadow: 0 8px 22px rgb(11 31 58 / 0.35); transition: transform 140ms var(--out), background-color 200ms ease; }
+.record button:active { transform: scale(0.94); }
+.record.playing button { background: var(--red); }
+.record-card { position: absolute; left: 0; bottom: 56px; padding-bottom: 12px; width: min(244px, calc(100vw - 32px)); visibility: hidden; opacity: 0; translate: 0 8px; transition: opacity 180ms var(--out), translate 180ms var(--out), visibility 0s 180ms; }
+.record-card a, .record-embed { display: block; background: var(--white); padding: 10px; box-shadow: 0 14px 34px rgb(11 31 58 / 0.25); }
+.record-card img { display: block; width: 100%; height: auto; aspect-ratio: 1; }
+.record-embed { display: none; padding-top: 0; }
+.record.open .record-embed { display: block; }
+.record:hover .record-card, .record:focus-within .record-card, .record.open .record-card { visibility: visible; opacity: 1; translate: 0 0; transition-delay: 0s; }
+.footer { padding-bottom: 88px; }
+@media (prefers-reduced-motion: reduce) { .record-card, .record button { transition: none; } }
+@media print { .record { display: none; } }
+
+/* social page */
+.profiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 24px; }
+.profile { display: block; padding: 28px; background: var(--navy); color: var(--white); text-decoration: none; transition: background-color 200ms ease; }
+.profile:hover { background: var(--red-dark); }
+.profile h2 { font-size: clamp(2.2rem, 4vw, 3.2rem); margin-bottom: 8px; }
+.profile p { margin: 0; }
+.feed { display: flex; justify-content: center; margin-top: 32px; }
