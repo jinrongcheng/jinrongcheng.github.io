@@ -244,7 +244,6 @@
     const canvas = portal.querySelector('canvas');
     const ctx = canvas.getContext('2d');
     const img = portal.querySelector('img');
-    const line = portal.querySelector('.portal-line');
     let w = 0, h = 0, size = 0, ox = 0, oy = 0, queued = false;
     const font = () => {
       ctx.font = `900 ${size}px Archivo, system-ui, sans-serif`;
@@ -286,8 +285,6 @@
       ctx.restore();
       canvas.style.opacity = 1 - Math.min(1, Math.max(0, (p - 0.62) / 0.14));
       img.style.transform = `scale(${(1.25 - p * 0.25).toFixed(3)})`;
-      line.style.opacity = Math.min(1, Math.max(0, (p - 0.76) / 0.12));
-      line.style.translate = `0 ${((1 - Math.min(1, Math.max(0, (p - 0.76) / 0.16))) * 40).toFixed(1)}px`;
     };
     const ask = () => { if (!queued) { queued = true; requestAnimationFrame(draw); } };
     addEventListener('scroll', ask, { passive: true });
@@ -308,4 +305,21 @@
       }, { passive: true });
     });
   }
+})();
+
+// Name strip under the hero: Toronto time and the next event
+(() => {
+  const now = document.querySelector('[data-now]');
+  if (!now) return;
+  const zone = { timeZone: 'America/Toronto' };
+  const clock = new Intl.DateTimeFormat('en-CA', { ...zone, hour: 'numeric', minute: '2-digit' });
+  const tick = () => { now.textContent = `${clock.format(new Date())} right now`; };
+  tick();
+  setInterval(tick, 30000);
+  const today = new Intl.DateTimeFormat('en-CA', zone).format(new Date());
+  const next = [['Canada Model UN', '2027-03-12', '2027-03-14'], ['Toronto Model UN', '2027-04-02', '2027-04-04']].find(e => today <= e[2]);
+  if (!next) return;
+  const days = Math.round((Date.parse(next[1]) - Date.parse(today)) / 864e5);
+  document.querySelector('[data-next]').textContent = next[0];
+  document.querySelector('[data-next-in]').textContent = days <= 0 ? 'On now' : days === 1 ? 'Starts tomorrow' : `In ${days} days`;
 })();

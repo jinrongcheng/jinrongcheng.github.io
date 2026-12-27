@@ -52,7 +52,6 @@ main { overflow-x: clip; }
 .portal-pin { position: sticky; top: var(--header); height: calc(100svh - var(--header)); overflow: hidden; }
 .portal-pin img, .portal-pin canvas { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; }
 .portal-pin img { object-fit: cover; object-position: 68% 60%; }
-.portal-line { position: absolute; left: var(--gutter); right: var(--gutter); top: 10%; margin: 0; max-width: none; text-align: center; color: var(--navy); font-stretch: 68%; font-weight: 850; line-height: 0.95; font-size: clamp(2.4rem, 7vw, 6rem); opacity: 0; text-wrap: balance; }
 
 /* headings widen and settle as they arrive */
 @media (prefers-reduced-motion: no-preference) {
@@ -74,3 +73,38 @@ main { overflow-x: clip; }
   .curtain .hero h1.lettered i { animation-delay: calc(800ms + var(--i) * 55ms); }
   @keyframes lift { to { translate: 0 -101%; visibility: hidden; } }
 }
+
+/* richer colour on the landing photo, a rule under the name, and a campaign name strip */
+.stage img { filter: contrast(1.07) saturate(1.18); }
+.hero h1::after { content: ""; display: block; width: 2.4em; height: 0.07em; margin: 0.1em auto 0; background: var(--red); }
+@media (prefers-reduced-motion: no-preference) {
+  .hero h1::after { animation: draw 700ms var(--out) 900ms backwards; }
+  @keyframes draw { from { scale: 0 1; } }
+}
+.lower { position: absolute; z-index: 4; left: 0; right: 0; bottom: 0; display: grid; grid-template-columns: auto 1fr auto; background: var(--navy); color: var(--white); }
+.lower p, .lower a { display: flex; flex-direction: column; justify-content: center; margin: 0; padding: 14px clamp(16px, 3vw, 40px); line-height: 1.2; }
+.lower b { font-stretch: 68%; font-weight: 850; font-size: clamp(1.4rem, 2.4vw, 2rem); text-transform: uppercase; }
+.lower span { font-size: 0.9rem; font-variant-numeric: tabular-nums; }
+.lower-place { background: var(--red); }
+.lower-roles { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 28px; margin: 0; padding: 12px 20px; list-style: none; font-weight: 700; }
+.lower-roles li + li::before { content: "★"; color: var(--red); margin-right: 28px; margin-left: -22px; font-size: 0.7em; }
+.lower-next { text-decoration: none; text-align: right; transition: background-color 200ms ease; }
+.lower-next:hover { background: var(--red-dark); }
+.lower-next:focus-visible { outline-color: var(--white); outline-offset: -6px; }
+@media (max-width: 1100px) { .lower-roles { flex-direction: column; font-size: 0.9rem; } .lower-roles li + li::before { content: none; } }
+@media (max-aspect-ratio: 1/1) {
+  .lower { position: static; grid-template-columns: 1fr 1fr; }
+  .lower-roles { grid-column: 1 / -1; order: 3; border-top: 1px solid rgb(255 255 255 / 0.2); }
+  .stage { height: calc(100svh - var(--header) - 76px); }
+  .hero h1::after { margin-left: 0; }
+}
+@media (min-aspect-ratio: 8/5) and (max-height: 500px) {
+  .lower-roles { display: none; }
+  .lower { grid-template-columns: auto 1fr; }
+  .lower p, .lower a { padding-block: 6px; }
+  .hero h1::after { display: none; }
+}
+/* flat ribbon so it never covers the name strip */
+.ribbon { rotate: none; scale: 1; margin-block: 0; }
+@media (max-width: 480px) { .lower b { font-size: 1.15rem; } .lower p, .lower a { padding-inline: 14px; } }
+@media (min-width: 1101px) and (max-width: 1500px) { .lower-roles { font-size: 0.9rem; flex-wrap: nowrap; } }
