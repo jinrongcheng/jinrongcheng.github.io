@@ -1,10 +1,10 @@
-// Corner vinyl player: "What Becomes Of The Brokenhearted", Jimmy Ruffin (Sings Top Ten).
+// Corner vinyl player for the "Great Songs" Spotify playlist.
 // Sound only ever comes from Spotify's official embed; the record moves only when Spotify reports playback.
 (() => {
-  const ID = '0wBaPbJ2qsbGqgnGbqBDgP';
-  const PAGE = `https://open.spotify.com/track/${ID}`;
-  const COVER = 'https://i.scdn.co/image/ab67616d0000b27384d23874f5563d2771bed987';
-  const SONG = 'What Becomes Of The Brokenhearted by Jimmy Ruffin';
+  const ID = '3EdBf8upBfKG4BoEeod60x';
+  const PAGE = `https://open.spotify.com/playlist/${ID}`;
+  const COVER = 'https://mosaic.scdn.co/640/ab67616d00001e024af6712744302e26fc824c55ab67616d00001e024b290fbf9bf98ce55b0610a4ab67616d00001e02884e8906f447301d588c8a39ab67616d00001e028940ac99f49e44f59e6f7fb3';
+  const SONG = 'Great Songs playlist';
   const icon = d => `<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="${d}"/></svg>`;
   const PLAY = icon('M8 5v14l11-7z'), PAUSE = icon('M7 5h4v14H7zm6 0h4v14h-4z');
 
@@ -46,7 +46,7 @@
   };
   const fail = () => {
     loading = false;
-    say(`Spotify didn’t load. <a href="${PAGE}" target="_blank" rel="noopener">Open the song</a>`);
+    say(`Spotify didn’t load. <a href="${PAGE}" target="_blank" rel="noopener">Open the playlist</a>`);
   };
   const start = () => {
     controller.togglePlay();
@@ -58,7 +58,7 @@
     if (loading || controller) return;
     loading = true;
     window.onSpotifyIframeApiReady = api => {
-      api.createController(root.querySelector('.vp-embed > div'), { uri: `spotify:track:${ID}`, width: '100%', height: 88 }, c => {
+      api.createController(root.querySelector('.vp-embed > div'), { uri: `spotify:playlist:${ID}`, width: '100%', height: 88 }, c => {
         controller = c;
         c.addListener('ready', () => { if (wanted) { wanted = false; start(); } });
         c.addListener('playback_update', e => reflect(!e.data.isPaused && !e.data.isBuffering));
